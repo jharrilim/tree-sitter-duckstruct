@@ -24,6 +24,15 @@
 ; Types
 ;------
 
+; `_` in a match case matches anything.
+(matchPattern
+  type: (namedType
+    (identifier) @variable.builtin
+    (#eq? @variable.builtin "_")))
+
+(matchPattern
+  name: (identifier) @local.definition)
+
 ((namedType
   (identifier) @type.builtin)
   (#match? @type.builtin "^(number|string|boolean|array|object)$"))
@@ -138,6 +147,7 @@
   ">="
   "&&"
   "||"
+  "=>"
 ] @operator
 
 [
@@ -171,4 +181,5 @@
   "for"
   "in"
   "where"
+  "match"
 ] @keyword.control

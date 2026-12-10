@@ -254,6 +254,7 @@ module.exports = grammar({
       $.unaryExpression,
       $.conditionalExpression,
       $.forExpression,
+      $.matchExpression,
       $.lambda,
       $.functionDeclaration,
     ),
@@ -358,6 +359,25 @@ module.exports = grammar({
       )),
       field('body', $.expression),
     )),
+    // match v { number | boolean n => n, Point => 1, _ => { 2 }, }
+    matchExpression: $ => seq(
+      'match',
+      field('subject', $.expression),
+      '{',
+      optional(commaSep1($.matchCase)),
+      '}',
+    ),
+    matchCase: $ => seq(
+      field('pattern', $.matchPattern),
+      '=>',
+      field('value', $.expression),
+    ),
+    // A type, then optionally a name for the value: `Named n`. `_` matches anything.
+    matchPattern: $ => seq(
+      field('type', $._type),
+      optional(field('name', $.identifier)),
+    ),
+
     // |acc, i|
     foldParameters: $ => seq('|', $.identifier, ',', $.identifier, '|'),
   }

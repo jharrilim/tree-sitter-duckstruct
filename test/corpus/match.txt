@@ -1,0 +1,268 @@
+================================================================================
+Match with union, named, plain and catch-all cases
+================================================================================
+
+match get(x) { number | boolean n => n, Point => 1, _ => { 2 }, }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (functionCall
+            (expression
+              (identifier))
+            (argumentList
+              (expression
+                (identifier)))))
+        (matchCase
+          (matchPattern
+            (unionType
+              (namedType
+                (identifier))
+              (namedType
+                (identifier)))
+            (identifier))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (block
+              (statement
+                (expression
+                  (number))))))))))
+
+================================================================================
+Match without a trailing comma
+================================================================================
+
+match v {
+  number => v + 1,
+  string => v + "!"
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (number)))))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (string)))))))))
+
+================================================================================
+Empty match
+================================================================================
+
+match v { }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))))))
+
+================================================================================
+Match as a let value and an argument
+================================================================================
+
+let label = match pick(n) { number count => count * 10, string word => word }
+print(match v { _ => 0 })
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (matchExpression
+          (expression
+            (functionCall
+              (expression
+                (identifier))
+              (argumentList
+                (expression
+                  (identifier)))))
+          (matchCase
+            (matchPattern
+              (namedType
+                (identifier))
+              (identifier))
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number)))))
+          (matchCase
+            (matchPattern
+              (namedType
+                (identifier))
+              (identifier))
+            (expression
+              (identifier)))))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (matchExpression
+              (expression
+                (identifier))
+              (matchCase
+                (matchPattern
+                  (namedType
+                    (identifier)))
+                (expression
+                  (number))))))))))
+
+================================================================================
+Match as a function body
+================================================================================
+
+f kind(v) = match v { Named n => n.name(), _ => "other" }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)))
+      (expression
+        (matchExpression
+          (expression
+            (identifier))
+          (matchCase
+            (matchPattern
+              (namedType
+                (identifier))
+              (identifier))
+            (expression
+              (functionCall
+                (expression
+                  (fieldAccess
+                    (expression
+                      (identifier))
+                    (identifier)))
+                (argumentList))))
+          (matchCase
+            (matchPattern
+              (namedType
+                (identifier)))
+            (expression
+              (string))))))))
+
+================================================================================
+Match on array, shape and qualified types
+================================================================================
+
+match v { [number] xs => xs, { x: number } p => p.x, shapes::Point => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (arrayType
+              (namedType
+                (identifier)))
+            (identifier))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (shapeType
+              (shapeField
+                (identifier)
+                (typeAnnotation
+                  (namedType
+                    (identifier)))))
+            (identifier))
+          (expression
+            (fieldAccess
+              (expression
+                (identifier))
+              (identifier))))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)
+              (identifier)))
+          (expression
+            (number)))))))
+
+================================================================================
+Match result used in an expression
+================================================================================
+
+match v { number => 1, _ => 2 } + 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (matchExpression
+            (expression
+              (identifier))
+            (matchCase
+              (matchPattern
+                (namedType
+                  (identifier)))
+              (expression
+                (number)))
+            (matchCase
+              (matchPattern
+                (namedType
+                  (identifier)))
+              (expression
+                (number)))))
+        (expression
+          (number))))))

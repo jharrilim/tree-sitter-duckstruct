@@ -330,6 +330,10 @@
           "named": true
         },
         {
+          "type": "matchExpression",
+          "named": true
+        },
+        {
           "type": "number",
           "named": true
         },
@@ -713,6 +717,104 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "matchCase",
+    "named": true,
+    "fields": {
+      "pattern": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "matchPattern",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "matchExpression",
+    "named": true,
+    "fields": {
+      "subject": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "matchCase",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "matchPattern",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "arrayType",
+            "named": true
+          },
+          {
+            "type": "functionType",
+            "named": true
+          },
+          {
+            "type": "namedType",
+            "named": true
+          },
+          {
+            "type": "parenthesizedType",
+            "named": true
+          },
+          {
+            "type": "shapeType",
+            "named": true
+          },
+          {
+            "type": "unionType",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -1387,6 +1489,10 @@
     "named": false
   },
   {
+    "type": "=>",
+    "named": false
+  },
+  {
     "type": ">",
     "named": false
   },
@@ -1444,6 +1550,10 @@
   },
   {
     "type": "let",
+    "named": false
+  },
+  {
+    "type": "match",
     "named": false
   },
   {
