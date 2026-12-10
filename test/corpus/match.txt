@@ -266,3 +266,146 @@ match v { number => 1, _ => 2 } + 1
                 (number)))))
         (expression
           (number))))))
+
+================================================================================
+Match cases with object and array patterns
+================================================================================
+
+match v { Point { x, y: h } => x, array [a, _] => a, array => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (identifier)
+              (patternField
+                (identifier)
+                (identifier))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (arrayPattern
+              (identifier)
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))
+
+================================================================================
+Match case with nested object patterns
+================================================================================
+
+match l { Line { from: { x: x1 }, to: { x: x2 } } => x2 - x1 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (objectPattern
+                  (patternField
+                    (identifier)
+                    (identifier))))
+              (patternField
+                (identifier)
+                (objectPattern
+                  (patternField
+                    (identifier)
+                    (identifier))))))
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (identifier)))))))))
+
+================================================================================
+Match case with an array pattern inside an object pattern
+================================================================================
+
+match v { Labeled { at: { x }, tags: [first, { name }] } => first }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (objectPattern
+                  (identifier)))
+              (patternField
+                (identifier)
+                (arrayPattern
+                  (identifier)
+                  (objectPattern
+                    (identifier))))))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Match case pattern after a union type
+================================================================================
+
+match v { Point | Line { x } => x, _ => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (unionType
+              (namedType
+                (identifier))
+              (namedType
+                (identifier)))
+            (objectPattern
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))

@@ -372,10 +372,14 @@ module.exports = grammar({
       '=>',
       field('value', $.expression),
     ),
-    // A type, then optionally a name for the value: `Named n`. `_` matches anything.
+    // A type, then optionally a name for the value (`Named n`) or a destructuring
+    // pattern as in `let` (`Point { x, y: h }`, `array [a, _]`). `_` matches anything.
     matchPattern: $ => seq(
       field('type', $._type),
-      optional(field('name', $.identifier)),
+      optional(choice(
+        field('name', $.identifier),
+        field('pattern', choice($.objectPattern, $.arrayPattern)),
+      )),
     ),
 
     // |acc, i|

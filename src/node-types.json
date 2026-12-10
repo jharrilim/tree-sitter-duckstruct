@@ -785,6 +785,20 @@
           }
         ]
       },
+      "pattern": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "arrayPattern",
+            "named": true
+          },
+          {
+            "type": "objectPattern",
+            "named": true
+          }
+        ]
+      },
       "type": {
         "multiple": false,
         "required": true,
