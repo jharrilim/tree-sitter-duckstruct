@@ -69,7 +69,15 @@
           "named": true
         },
         {
+          "type": "parenthesizedType",
+          "named": true
+        },
+        {
           "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "unionType",
           "named": true
         }
       ]
@@ -567,7 +575,15 @@
           "named": true
         },
         {
+          "type": "parenthesizedType",
+          "named": true
+        },
+        {
           "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "unionType",
           "named": true
         }
       ]
@@ -775,6 +791,41 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "parenthesizedType",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "arrayType",
+          "named": true
+        },
+        {
+          "type": "functionType",
+          "named": true
+        },
+        {
+          "type": "namedType",
+          "named": true
+        },
+        {
+          "type": "parenthesizedType",
+          "named": true
+        },
+        {
+          "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "unionType",
           "named": true
         }
       ]
@@ -1093,7 +1144,15 @@
           "named": true
         },
         {
+          "type": "parenthesizedType",
+          "named": true
+        },
+        {
           "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "unionType",
           "named": true
         }
       ]
@@ -1124,6 +1183,37 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "unionType",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "arrayType",
+          "named": true
+        },
+        {
+          "type": "functionType",
+          "named": true
+        },
+        {
+          "type": "namedType",
+          "named": true
+        },
+        {
+          "type": "parenthesizedType",
+          "named": true
+        },
+        {
+          "type": "shapeType",
           "named": true
         }
       ]

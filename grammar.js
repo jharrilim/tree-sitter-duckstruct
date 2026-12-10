@@ -197,12 +197,25 @@ module.exports = grammar({
 
     // Types (docs/design/type-annotations.md)
     typeAnnotation: $ => seq(':', $._type),
+    // `|` binds loosest: `f(): number | string` returns the union.
     _type: $ => choice(
+      $.unionType,
+      $._typeAtom,
+    ),
+    _typeAtom: $ => choice(
       $.namedType,
       $.arrayType,
       $.shapeType,
       $.functionType,
+      $.parenthesizedType,
     ),
+    // number | string
+    unionType: $ => prec.right(1, seq(
+      $._typeAtom,
+      repeat1(seq('|', $._typeAtom)),
+    )),
+    // (f(): number) | string
+    parenthesizedType: $ => seq('(', $._type, ')'),
     // number, Point, shapes::Point
     namedType: $ => seq($.identifier, repeat(seq('::', $.identifier))),
     // [number]

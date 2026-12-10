@@ -1,0 +1,265 @@
+================================================================================
+Union type on a parameter
+================================================================================
+
+f describe(x: number | string) { print(x) }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (unionType
+              (namedType
+                (identifier))
+              (namedType
+                (identifier))))))
+      (block
+        (statement
+          (expression
+            (functionCall
+              (expression
+                (identifier))
+              (argumentList
+                (expression
+                  (identifier))))))))))
+
+================================================================================
+Union type with three members on let
+================================================================================
+
+let v: number | string | boolean = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (unionType
+          (namedType
+            (identifier))
+          (namedType
+            (identifier))
+          (namedType
+            (identifier))))
+      (expression
+        (number)))))
+
+================================================================================
+Union return type
+================================================================================
+
+f half(x): number | string = x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)))
+      (typeAnnotation
+        (unionType
+          (namedType
+            (identifier))
+          (namedType
+            (identifier))))
+      (expression
+        (identifier)))))
+
+================================================================================
+Union inside an array type
+================================================================================
+
+let xs: [number | boolean] = []
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (arrayType
+          (unionType
+            (namedType
+              (identifier))
+            (namedType
+              (identifier)))))
+      (expression
+        (arrayLiteral)))))
+
+================================================================================
+Union in shape type and struct field
+================================================================================
+
+struct Box {
+  value: number | string,
+}
+f get(b: { value: number | string }) = b.value
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (structDeclaration
+      (identifier)
+      (structField
+        (identifier)
+        (typeAnnotation
+          (unionType
+            (namedType
+              (identifier))
+            (namedType
+              (identifier)))))))
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (shapeType
+              (shapeField
+                (identifier)
+                (typeAnnotation
+                  (unionType
+                    (namedType
+                      (identifier))
+                    (namedType
+                      (identifier)))))))))
+      (expression
+        (fieldAccess
+          (expression
+            (identifier))
+          (identifier))))))
+
+================================================================================
+Function type return takes the whole union
+================================================================================
+
+let g: f(number | string): number | string = f(x) = x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (functionType
+          (unionType
+            (namedType
+              (identifier))
+            (namedType
+              (identifier)))
+          (typeAnnotation
+            (unionType
+              (namedType
+                (identifier))
+              (namedType
+                (identifier))))))
+      (expression
+        (lambda
+          (parameterList
+            (parameter
+              (identifier)))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Parenthesized type groups a function type
+================================================================================
+
+f run(g: (f(): number) | string) = g
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (unionType
+              (parenthesizedType
+                (functionType
+                  (typeAnnotation
+                    (namedType
+                      (identifier)))))
+              (namedType
+                (identifier))))))
+      (expression
+        (identifier)))))
+
+================================================================================
+Union in a trait method signature
+================================================================================
+
+trait Show {
+  f show(x): string | number;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (traitDeclaration
+      (identifier)
+      (traitMethod
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier)))
+        (typeAnnotation
+          (unionType
+            (namedType
+              (identifier))
+            (namedType
+              (identifier))))))))
+
+================================================================================
+Union type annotation followed by a fold loop
+================================================================================
+
+let total: number | string = for x in xs |0| |acc, i| acc + x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (unionType
+          (namedType
+            (identifier))
+          (namedType
+            (identifier))))
+      (expression
+        (forExpression
+          (identifier)
+          (expression
+            (identifier))
+          (expression
+            (number))
+          (foldParameters
+            (identifier)
+            (identifier))
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (identifier)))))))))

@@ -31,6 +31,9 @@
 (namedType
   (identifier) @type)
 
+(unionType
+  "|" @operator)
+
 (structDeclaration
   name: (identifier) @type)
 
