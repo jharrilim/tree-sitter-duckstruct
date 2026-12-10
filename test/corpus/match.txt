@@ -600,3 +600,114 @@ match v { array [a, ...more] => a, _ => 0 }
               (identifier)))
           (expression
             (number)))))))
+
+================================================================================
+Match cases with literal array items
+================================================================================
+
+match p { array [0, y] => y, array [-1, "a", true] => 0, _ => 1 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (arrayPattern
+              (literalPattern
+                (number))
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (arrayPattern
+              (literalPattern
+                (number))
+              (literalPattern
+                (string))
+              (literalPattern
+                (boolean))))
+          (expression
+            (number)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))
+
+================================================================================
+Match case with a literal field value
+================================================================================
+
+match s { Shape { kind: "circle", size } => size, _ => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (literalPattern
+                  (string)))
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))
+
+================================================================================
+Match case with nested arrays, literals and a rest
+================================================================================
+
+match v { array [[0, x], ...more] => x, _ => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (arrayPattern
+              (arrayPattern
+                (literalPattern
+                  (number))
+                (identifier))
+              (restPattern
+                (identifier))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))

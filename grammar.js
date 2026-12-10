@@ -183,18 +183,25 @@ module.exports = grammar({
       looseList(choice($.identifier, $.patternField)),
       '}',
     ),
+    // A literal value is only allowed after a key: `{ kind: "circle", size }`.
     patternField: $ => seq(
       field('key', $.identifier),
       ':',
-      field('pattern', $._pattern),
+      field('pattern', choice($._pattern, $.literalPattern)),
     ),
-    // [a, _, { x }, ...rest]. The compiler doesn't accept an array pattern directly
-    // inside another one. A rest pattern can only come last.
+    // [a, _, { x }, [y, 2], -1, ...rest]. A rest pattern can only come last.
     arrayPattern: $ => seq(
       '[',
-      looseList(choice($.identifier, $.objectPattern)),
+      looseList(choice($.identifier, $.objectPattern, $.arrayPattern, $.literalPattern)),
       optional(seq($.restPattern, optional(','))),
       ']',
+    ),
+    // 0, -1, "circle", true: the value there must equal it.
+    literalPattern: $ => choice(
+      $.number,
+      seq('-', $.number),
+      $.string,
+      $.boolean,
     ),
     // ...rest
     restPattern: $ => seq('...', $.identifier),

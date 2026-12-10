@@ -162,3 +162,77 @@ let { tags: [{ name }, ...more] } = l
               (identifier)))))
       (expression
         (identifier)))))
+
+================================================================================
+Nested array patterns
+================================================================================
+
+let [x, [y, 2]] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (identifier)
+        (arrayPattern
+          (identifier)
+          (literalPattern
+            (number))))
+      (expression
+        (identifier)))))
+
+================================================================================
+Literal items in an array pattern
+================================================================================
+
+let [0, y, -1, "a", true, 2.5] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (literalPattern
+          (number))
+        (identifier)
+        (literalPattern
+          (number))
+        (literalPattern
+          (string))
+        (literalPattern
+          (boolean))
+        (literalPattern
+          (number)))
+      (expression
+        (identifier)))))
+
+================================================================================
+Literal value of an object pattern field
+================================================================================
+
+let { kind: "circle", size, n: -3, on: false } = s
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (objectPattern
+        (patternField
+          (identifier)
+          (literalPattern
+            (string)))
+        (identifier)
+        (patternField
+          (identifier)
+          (literalPattern
+            (number)))
+        (patternField
+          (identifier)
+          (literalPattern
+            (boolean))))
+      (expression
+        (identifier)))))

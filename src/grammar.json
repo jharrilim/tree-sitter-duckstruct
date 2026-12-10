@@ -807,8 +807,17 @@
           "type": "FIELD",
           "name": "pattern",
           "content": {
-            "type": "SYMBOL",
-            "name": "_pattern"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_pattern"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "literalPattern"
+              }
+            ]
           }
         }
       ]
@@ -835,6 +844,14 @@
                   {
                     "type": "SYMBOL",
                     "name": "objectPattern"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "arrayPattern"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "literalPattern"
                   }
                 ]
               },
@@ -885,6 +902,36 @@
         {
           "type": "STRING",
           "value": "]"
+        }
+      ]
+    },
+    "literalPattern": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "number"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "-"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "number"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "boolean"
         }
       ]
     },
