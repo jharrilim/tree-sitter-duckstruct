@@ -1,0 +1,269 @@
+================================================================================
+Operator precedence
+================================================================================
+
+1 + 2 * 3 - 4 / 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (binaryExpression
+            (expression
+              (number))
+            (expression
+              (binaryExpression
+                (expression
+                  (number))
+                (expression
+                  (number))))))
+        (expression
+          (binaryExpression
+            (expression
+              (number))
+            (expression
+              (number))))))))
+
+================================================================================
+Comparison and equality
+================================================================================
+
+a < b == c >= d
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (identifier))))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (identifier))))))))
+
+================================================================================
+Logical and/or
+================================================================================
+
+a == b && c != d || !e
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (binaryExpression
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier))))
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier))))))
+        (expression
+          (unaryExpression
+            (expression
+              (identifier))))))))
+
+================================================================================
+Unary operators
+================================================================================
+
+-a.b(c) * !d
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (unaryExpression
+            (expression
+              (functionCall
+                (expression
+                  (fieldAccess
+                    (expression
+                      (identifier))
+                    (identifier)))
+                (argumentList
+                  (expression
+                    (identifier)))))))
+        (expression
+          (unaryExpression
+            (expression
+              (identifier))))))))
+
+================================================================================
+Parenthesized expression
+================================================================================
+
+(a + b) * c
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (parenthesizedExpression
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier))))))
+        (expression
+          (identifier))))))
+
+================================================================================
+Function call with arguments
+================================================================================
+
+add(1, double(4),)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (number))
+          (expression
+            (functionCall
+              (expression
+                (identifier))
+              (argumentList
+                (expression
+                  (number))))))))))
+
+================================================================================
+Field access and method call
+================================================================================
+
+p.at.x
+xs.push(4).length()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (fieldAccess
+        (expression
+          (fieldAccess
+            (expression
+              (identifier))
+            (identifier)))
+        (identifier))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (functionCall
+                (expression
+                  (fieldAccess
+                    (expression
+                      (identifier))
+                    (identifier)))
+                (argumentList
+                  (expression
+                    (number)))))
+            (identifier)))
+        (argumentList)))))
+
+================================================================================
+Path expression
+================================================================================
+
+shapes::origin
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (pathExpression
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Juxtaposed expression on next line continues it
+================================================================================
+
+a
+(b)
+c
+-1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (identifier))))))
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (identifier))
+        (expression
+          (number))))))
+
+================================================================================
+Block expression
+================================================================================
+
+{
+  let x = 1;
+  x + 1
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (block
+        (statement
+          (assignment
+            (identifier)
+            (expression
+              (number))))
+        (statement
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (number)))))))))

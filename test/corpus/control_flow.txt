@@ -1,0 +1,204 @@
+================================================================================
+If with else
+================================================================================
+
+if n <= 1 { 1 } else { n * fact(n - 1) }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (number))))
+        (expression
+          (block
+            (statement
+              (expression
+                (number)))))
+        (expression
+          (block
+            (statement
+              (expression
+                (binaryExpression
+                  (expression
+                    (identifier))
+                  (expression
+                    (functionCall
+                      (expression
+                        (identifier))
+                      (argumentList
+                        (expression
+                          (binaryExpression
+                            (expression
+                              (identifier))
+                            (expression
+                              (number))))))))))))))))
+
+================================================================================
+If without else
+================================================================================
+
+if level > 3 print("too high")
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (number))))
+        (expression
+          (functionCall
+            (expression
+              (identifier))
+            (argumentList
+              (expression
+                (string)))))))))
+
+================================================================================
+Dangling else binds to the inner if
+================================================================================
+
+if a if b c else d
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (identifier))
+        (expression
+          (conditionalExpression
+            (expression
+              (identifier))
+            (expression
+              (identifier))
+            (expression
+              (identifier))))))))
+
+================================================================================
+For loop
+================================================================================
+
+for item in ["a", "b"] {
+  print(item)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (arrayLiteral
+            (expression
+              (string))
+            (expression
+              (string))))
+        (expression
+          (block
+            (statement
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (identifier))))))))))))
+
+================================================================================
+For loop with where clause
+================================================================================
+
+for x in xs where x != 2 print(x)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (number))))
+        (expression
+          (functionCall
+            (expression
+              (identifier))
+            (argumentList
+              (expression
+                (identifier)))))))))
+
+================================================================================
+For loop folding
+================================================================================
+
+for x in xs where x < 4 |0| |acc, i| acc + x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (number))))
+        (expression
+          (number))
+        (foldParameters
+          (identifier)
+          (identifier))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (identifier))))))))
+
+================================================================================
+For loop with initial value only
+================================================================================
+
+for x in xs |[]| x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (arrayLiteral))
+        (expression
+          (identifier))))))

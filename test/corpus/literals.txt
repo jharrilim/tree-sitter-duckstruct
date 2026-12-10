@@ -1,0 +1,156 @@
+================================================================================
+Integer and decimal numbers
+================================================================================
+
+let a = 12
+let b = 0.5
+let c = 3.14 * a
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (binaryExpression
+          (expression
+            (number))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Method call on number literals
+================================================================================
+
+1.inc()
+1.5.round()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (number))
+            (identifier)))
+        (argumentList))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (number))
+            (identifier)))
+        (argumentList)))))
+
+================================================================================
+Strings and booleans
+================================================================================
+
+let s = "duck" + "struct"
+let t = true
+let u = false
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (binaryExpression
+          (expression
+            (string))
+          (expression
+            (string))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (boolean))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (boolean)))))
+
+================================================================================
+Comments
+================================================================================
+
+// a comment
+print("hi") // trailing
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (string))))))
+  (comment))
+
+================================================================================
+Array literals
+================================================================================
+
+let xs = [1, 2, 3]
+let ys = []
+let zs = [[1, 2], [3, 4],]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (arrayLiteral
+          (expression
+            (number))
+          (expression
+            (number))
+          (expression
+            (number))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (arrayLiteral))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (arrayLiteral
+          (expression
+            (arrayLiteral
+              (expression
+                (number))
+              (expression
+                (number))))
+          (expression
+            (arrayLiteral
+              (expression
+                (number))
+              (expression
+                (number)))))))))

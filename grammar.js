@@ -1,112 +1,342 @@
+// Tree-sitter grammar for duckstruct.
+//
+// Mirrors the compiler's parser (duckstruct/crates/parser) and lexer
+// (duckstruct/crates/lexer). Expressions there are parsed with a Pratt parser
+// that is greedy: an expression keeps going for as long as the next token can
+// continue it, so `a\n(b)` is a call and `a\n-1` is a subtraction. The
+// precedences below reproduce its binding powers (crates/parser/src/operators.rs).
+const PREC = {
+  // `if`, `for`, `let ... =` and function bodies after `=` extend as far right
+  // as they can, so they bind looser than any operator.
+  body: 0,
+  or: 1,
+  and: 2,
+  equality: 3,
+  comparison: 4,
+  additive: 5,
+  multiplicative: 6,
+  unary: 7,
+  call: 8,
+  field: 9,
+};
+
+/** One or more `rule`s separated by commas, with an optional trailing comma. */
+const commaSep1 = (rule) => seq(rule, repeat(seq(',', rule)), optional(','));
+
+/** Zero or more `rule`s, each optionally followed by `separator`. */
+const looseList = (rule, separator = ',') => repeat(seq(rule, optional(separator)));
+
 module.exports = grammar({
   name: 'duckstruct',
 
+  extras: $ => [/\s/, $.comment],
+
+  word: $ => $.identifier,
+
+  conflicts: $ => [
+    // `f name(...)` at the start of a statement is a declaration; anywhere else
+    // (`let g = f name(x) = x`) the same text is an expression.
+    [$.statement, $.expression],
+  ],
+
   rules: {
-    // TODO: add the actual grammar rules
     source_file: $ => repeat($.statement),
 
     comment: $ => token(seq('//', /.*/)),
     identifier: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
-    number: $ => /[0-9]+/,
+    // A fraction needs digits on both sides of the `.`, so `1.foo()` is a
+    // method call on `1`.
+    number: $ => /[0-9]+(\.[0-9]+)?/,
     string: $ => /"[^"]*"/,
     boolean: $ => choice('true', 'false'),
-    arrayLiteral: $ => seq('[', repeat($.expression), ']'),
-    objectLiteral: $ => seq('{{', repeat(seq($.objectLiteralEntry, ',')), '}}'),
-    objectLiteralEntry: $ => seq($.identifier, ':', $.expression),
 
     statement: $ => seq(
       choice(
-        $.functionDeclaration,
+        $.useDeclaration,
+        $.structDeclaration,
+        $.traitDeclaration,
+        $.implDeclaration,
+        prec(1, $.functionDeclaration),
         $.assignment,
         $.expression,
       ),
       optional(';'),
     ),
-    functionDeclaration: $ => seq(
-      'f',
-      $.identifier,
-      $.parameterList,
-      choice(
-        $.block,
-        seq(
-          '=',
-          $.expression,
-        )
-      )
+
+    // use helper::{ONE, double}
+    // use root::lib::util::{VAL}
+    useDeclaration: $ => seq(
+      'use',
+      field('path', $.usePath),
+      '{',
+      commaSep1($.identifier),
+      '}',
     ),
+    // The path keeps its trailing `::`, which lets the parser tell
+    // `a::b` (more path) from `a::{` (the item list) with one token of lookahead.
+    usePath: $ => seq(
+      choice(alias('root', $.root), $.identifier),
+      repeat(seq('::', $.identifier)),
+      '::',
+    ),
+
+    // struct Point { x: number, y: number }
+    structDeclaration: $ => seq(
+      optional($.visibility),
+      'struct',
+      field('name', $.identifier),
+      '{',
+      looseList($.structField),
+      '}',
+    ),
+    structField: $ => seq(
+      field('name', $.identifier),
+      field('type', $.typeAnnotation),
+    ),
+
+    // trait Area { f area(shape): number; }
+    traitDeclaration: $ => seq(
+      optional($.visibility),
+      'trait',
+      field('name', $.identifier),
+      '{',
+      looseList($.traitMethod, ';'),
+      '}',
+    ),
+    traitMethod: $ => seq(
+      'f',
+      field('name', $.identifier),
+      $.parameterList,
+      optional(field('returnType', $.typeAnnotation)),
+    ),
+
+    // impl Area for Rect { f area(shape) { shape.w * shape.h } }
+    implDeclaration: $ => seq(
+      'impl',
+      field('trait', $.identifier),
+      'for',
+      field('type', $.identifier),
+      '{',
+      repeat($.functionDeclaration),
+      '}',
+    ),
+
+    visibility: $ => 'pub',
+
+    functionDeclaration: $ => prec.right(PREC.body, seq(
+      optional($.visibility),
+      'f',
+      field('name', $.identifier),
+      $.parameterList,
+      optional(field('returnType', $.typeAnnotation)),
+      $._functionBody,
+    )),
+
+    // f(x) = x + 1, f(x: number): number { x + 1 }
+    lambda: $ => prec.right(PREC.body, seq(
+      'f',
+      $.parameterList,
+      optional(field('returnType', $.typeAnnotation)),
+      $._functionBody,
+    )),
+
+    _functionBody: $ => choice(
+      field('body', $.block),
+      seq('=', field('body', $.expression)),
+    ),
+
     parameterList: $ => seq(
       '(',
-      optional($.parameter),
-      repeat(seq(',', $.parameter)),
-      ')'
+      optional(commaSep1($.parameter)),
+      ')',
     ),
-    parameter: $ => $.identifier,
+    parameter: $ => seq(
+      $.identifier,
+      optional(field('type', $.typeAnnotation)),
+    ),
+
     block: $ => seq(
       '{',
       repeat($.statement),
-      '}'
+      '}',
     ),
 
-    assignment: $ => seq(
+    // let x = 1, let { x, y: alias }: Point = p, let [a, _, c] = xs
+    assignment: $ => prec.right(PREC.body, seq(
+      optional($.visibility),
       'let',
-      $.identifier,
+      field('pattern', $._pattern),
+      optional(field('type', $.typeAnnotation)),
       '=',
-      $.expression,
+      field('value', $.expression),
+    )),
+
+    _pattern: $ => choice(
+      $.identifier,
+      $.objectPattern,
+      $.arrayPattern,
     ),
+    // { x, y: alias, at: { x: px }, tags: [a, b] }
+    objectPattern: $ => seq(
+      '{',
+      looseList(choice($.identifier, $.patternField)),
+      '}',
+    ),
+    patternField: $ => seq(
+      field('key', $.identifier),
+      ':',
+      field('pattern', $._pattern),
+    ),
+    // [a, _, { x }]. The compiler doesn't accept an array pattern directly
+    // inside another one.
+    arrayPattern: $ => seq(
+      '[',
+      looseList(choice($.identifier, $.objectPattern)),
+      ']',
+    ),
+
+    // Types (docs/design/type-annotations.md)
+    typeAnnotation: $ => seq(':', $._type),
+    _type: $ => choice(
+      $.namedType,
+      $.arrayType,
+      $.shapeType,
+      $.functionType,
+    ),
+    // number, Point, shapes::Point
+    namedType: $ => seq($.identifier, repeat(seq('::', $.identifier))),
+    // [number]
+    arrayType: $ => seq('[', $._type, ']'),
+    // { x: number, y: number }
+    shapeType: $ => seq('{', looseList($.shapeField), '}'),
+    shapeField: $ => seq(
+      field('name', $.identifier),
+      field('type', $.typeAnnotation),
+    ),
+    // f(number, string): boolean
+    functionType: $ => prec.right(seq(
+      'f',
+      '(',
+      looseList($._type),
+      ')',
+      optional(field('returnType', $.typeAnnotation)),
+    )),
 
     expression: $ => choice(
       $.identifier,
+      $.pathExpression,
       $.number,
       $.string,
       $.boolean,
       $.block,
+      $.parenthesizedExpression,
       $.arrayLiteral,
       $.objectLiteral,
+      $.structLiteral,
+      $.fieldAccess,
       $.functionCall,
       $.binaryExpression,
       $.unaryExpression,
       $.conditionalExpression,
+      $.forExpression,
+      $.lambda,
+      $.functionDeclaration,
     ),
 
-    functionCall: $ => seq(
-      $.expression,
-      $.parameterList,
+    // module::item
+    pathExpression: $ => seq($.identifier, repeat1(seq('::', $.identifier))),
+
+    parenthesizedExpression: $ => seq('(', $.expression, ')'),
+
+    // Commas between elements are optional, as in the compiler.
+    arrayLiteral: $ => seq('[', looseList($.expression), ']'),
+
+    // new { x: 1, y: 2 }
+    objectLiteral: $ => seq(
+      'new',
+      '{',
+      looseList($.objectLiteralEntry),
+      '}',
+    ),
+    // new Point { x: 1, y: 2 }
+    structLiteral: $ => seq(
+      'new',
+      field('type', $.namedType),
+      '{',
+      looseList($.objectLiteralEntry),
+      '}',
+    ),
+    objectLiteralEntry: $ => seq(
+      field('key', $.identifier),
+      ':',
+      field('value', $.expression),
     ),
 
-    binaryExpression: $ => prec.left(1, seq(
+    fieldAccess: $ => prec(PREC.field, seq(
       $.expression,
-      choice(
-        '+',
-        '-',
-        '*',
-        '/',
-        '%',
-        '==',
-        '!=',
-        '<',
-        '>',
-        '<=',
-        '>=',
-        '&&',
-        '||',
-      ),
+      '.',
+      field('field', $.identifier),
+    )),
+
+    functionCall: $ => prec(PREC.call, seq(
+      field('function', $.expression),
+      $.argumentList,
+    )),
+    // `if a (b)` calls `a`, as in the compiler, rather than using `(b)` as the branch.
+    argumentList: $ => prec(PREC.call, seq(
+      '(',
+      optional(commaSep1($.expression)),
+      ')',
+    )),
+
+    binaryExpression: $ => choice(
+      ...[
+        ['||', PREC.or],
+        ['&&', PREC.and],
+        ['==', PREC.equality],
+        ['!=', PREC.equality],
+        ['<', PREC.comparison],
+        ['<=', PREC.comparison],
+        ['>', PREC.comparison],
+        ['>=', PREC.comparison],
+        ['+', PREC.additive],
+        ['-', PREC.additive],
+        ['*', PREC.multiplicative],
+        ['/', PREC.multiplicative],
+      ].map(([operator, precedence]) => prec.left(precedence, seq(
+        field('left', $.expression),
+        field('operator', operator),
+        field('right', $.expression),
+      ))),
+    ),
+
+    unaryExpression: $ => prec(PREC.unary, seq(
+      field('operator', choice('!', '-')),
       $.expression,
     )),
 
-    unaryExpression: $ => prec.left(2, seq(
-      choice(
-        '!',
-        '-',
-      ),
-      $.expression,
-    )),
-
-    conditionalExpression: $ => prec.left(3, seq(
+    // if cond then-expr [else else-expr]
+    conditionalExpression: $ => prec.right(PREC.body, seq(
       'if',
-      $.expression,
-      $.expression,
-      'else',
-      $.expression,
+      field('condition', $.expression),
+      field('consequence', $.expression),
+      optional(seq('else', field('alternative', $.expression))),
     )),
+
+    // for x in xs where cond |init| |acc, i| body
+    forExpression: $ => prec.right(PREC.body, seq(
+      'for',
+      field('pattern', $.identifier),
+      'in',
+      field('iterable', $.expression),
+      optional(seq('where', field('condition', $.expression))),
+      optional(seq(
+        '|', field('initial', $.expression), '|',
+        optional(field('accumulator', $.foldParameters)),
+      )),
+      field('body', $.expression),
+    )),
+    // |acc, i|
+    foldParameters: $ => seq('|', $.identifier, ',', $.identifier, '|'),
   }
 });

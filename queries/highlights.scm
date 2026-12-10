@@ -1,57 +1,123 @@
-; Function and method definitions
-;--------------------------------
+; Earlier patterns take precedence over later ones.
 
-(
-  functionDeclaration
-  (identifier) @function.method
-  (parameterList
-    (
-      parameter
-      (identifier) @variable.parameter
-    )
-  )
-  (expression)
-) @function
+; Functions
+;----------
 
-(
-  functionDeclaration
-  (identifier) @function.method
-  (parameterList
-    (
-      parameter
-      (identifier) @variable.parameter
-    )
-  )
-  (block)
-) @function
+(functionDeclaration
+  name: (identifier) @function.method)
 
-(
-  assignment
-  (identifier) @local.definition
-  "="
-)
+(traitMethod
+  name: (identifier) @function.method)
 
+(parameter
+  (identifier) @variable.parameter)
+
+(functionCall
+  function: (expression
+    (fieldAccess
+      field: (identifier) @function.method)))
+
+(functionCall
+  function: (expression
+    (identifier) @function))
+
+; Types
+;------
+
+((namedType
+  (identifier) @type.builtin)
+  (#match? @type.builtin "^(number|string|boolean|array|object)$"))
+
+(namedType
+  (identifier) @type)
+
+(structDeclaration
+  name: (identifier) @type)
+
+(traitDeclaration
+  name: (identifier) @type)
+
+(implDeclaration
+  trait: (identifier) @type)
+
+(implDeclaration
+  type: (identifier) @type)
+
+; Fields
+;-------
+
+(structField
+  name: (identifier) @variable.other.member)
+
+(shapeField
+  name: (identifier) @variable.other.member)
+
+(objectLiteralEntry
+  key: (identifier) @variable.other.member)
+
+(fieldAccess
+  field: (identifier) @variable.other.member)
+
+(patternField
+  key: (identifier) @variable.other.member)
+
+; Definitions
+;------------
+
+(assignment
+  pattern: (identifier) @local.definition)
+
+(objectPattern
+  (identifier) @local.definition)
+
+(arrayPattern
+  (identifier) @local.definition)
+
+(patternField
+  pattern: (identifier) @local.definition)
+
+(forExpression
+  pattern: (identifier) @local.definition)
+
+(foldParameters
+  (identifier) @variable.parameter)
+
+; Modules
+;--------
+
+(usePath
+  (identifier) @namespace)
+
+(root) @namespace
+
+(pathExpression
+  (identifier) @namespace
+  .
+  "::")
 
 ; Literals
 ;---------
 
-[
-  (boolean)
-] @constant.builtin
+(boolean) @constant.builtin.boolean
 
 (comment) @comment
 
-[
-  (string)
-] @string
+(string) @string
+
+((number) @constant.numeric.float
+  (#match? @constant.numeric.float "\\."))
 
 (number) @constant.numeric.integer
 
-
+; Punctuation and operators
+;--------------------------
 
 [
   ";"
   ","
+  "."
+  ":"
+  "::"
 ] @punctuation.delimiter
 
 [
@@ -72,22 +138,33 @@
 ] @operator
 
 [
-  "{{"
-  "}}"
   "("
   ")"
   "["
   "]"
   "{"
   "}"
-]  @punctuation.bracket
+  "|"
+] @punctuation.bracket
+
+; Keywords
+;---------
 
 [
   "f"
   "let"
+  "struct"
+  "trait"
+  "impl"
+  "new"
+  "use"
+  (visibility)
 ] @keyword
 
 [
   "if"
   "else"
+  "for"
+  "in"
+  "where"
 ] @keyword.control

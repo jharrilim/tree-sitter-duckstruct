@@ -1,0 +1,215 @@
+================================================================================
+Struct declaration
+================================================================================
+
+struct Point {
+  x: number,
+  y: number,
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (structDeclaration
+      (identifier)
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier))))
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier)))))))
+
+================================================================================
+Struct declaration without commas
+================================================================================
+
+struct Labeled {
+  label: string
+  at: Point
+}
+struct Empty { }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (structDeclaration
+      (identifier)
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier))))
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier))))))
+  (statement
+    (structDeclaration
+      (identifier))))
+
+================================================================================
+Trait declaration
+================================================================================
+
+trait Scale {
+  f scale(shape, factor: number): number;
+  f name(shape)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (traitDeclaration
+      (identifier)
+      (traitMethod
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier))
+          (parameter
+            (identifier)
+            (typeAnnotation
+              (namedType
+                (identifier)))))
+        (typeAnnotation
+          (namedType
+            (identifier))))
+      (traitMethod
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier)))))))
+
+================================================================================
+Impl declaration
+================================================================================
+
+impl Area for number {
+  f area(side) { side * side }
+  f half(side) = side / 2
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (implDeclaration
+      (identifier)
+      (identifier)
+      (functionDeclaration
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier)))
+        (block
+          (statement
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier)))))))
+      (functionDeclaration
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier)))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (number))))))))
+
+================================================================================
+Public declarations
+================================================================================
+
+pub let ONE = 1;
+pub f double(x) { x + x }
+pub struct Point { x: number }
+pub trait Show { f show(x); }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (visibility)
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (functionDeclaration
+      (visibility)
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)))
+      (block
+        (statement
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (identifier))))))))
+  (statement
+    (structDeclaration
+      (visibility)
+      (identifier)
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier))))))
+  (statement
+    (traitDeclaration
+      (visibility)
+      (identifier)
+      (traitMethod
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier)))))))
+
+================================================================================
+Use declaration
+================================================================================
+
+use helper::{ONE, double};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (useDeclaration
+      (usePath
+        (identifier))
+      (identifier)
+      (identifier))))
+
+================================================================================
+Use declaration from project root
+================================================================================
+
+use root::lib::util::{VAL}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (useDeclaration
+      (usePath
+        (root)
+        (identifier)
+        (identifier))
+      (identifier))))

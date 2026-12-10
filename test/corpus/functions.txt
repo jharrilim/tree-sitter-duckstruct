@@ -1,12 +1,12 @@
-====================
+================================================================================
 Function definition
-====================
+================================================================================
 
 f add(x, y) {
   x + y
 }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (statement
@@ -26,13 +26,13 @@ f add(x, y) {
               (expression
                 (identifier)))))))))
 
-===============================
+================================================================================
 Function expression definition
-===============================
+================================================================================
 
 f add(x, y) = x + y
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (statement
@@ -47,5 +47,113 @@ f add(x, y) = x + y
         (binaryExpression
           (expression
             (identifier))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Lambda with expression body
+================================================================================
+
+let inc = f(x) = x + 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (lambda
+          (parameterList
+            (parameter
+              (identifier)))
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (number)))))))))
+
+================================================================================
+Lambda with block body
+================================================================================
+
+f make_adder(n) { f(x) { x + n } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)))
+      (block
+        (statement
+          (expression
+            (lambda
+              (parameterList
+                (parameter
+                  (identifier)))
+              (block
+                (statement
+                  (expression
+                    (binaryExpression
+                      (expression
+                        (identifier))
+                      (expression
+                        (identifier)))))))))))))
+
+================================================================================
+Immediately called function
+================================================================================
+
+twice(f(y) = y + 1)(10)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (functionCall
+            (expression
+              (identifier))
+            (argumentList
+              (expression
+                (lambda
+                  (parameterList
+                    (parameter
+                      (identifier)))
+                  (expression
+                    (binaryExpression
+                      (expression
+                        (identifier))
+                      (expression
+                        (number)))))))))
+        (argumentList
+          (expression
+            (number)))))))
+
+================================================================================
+Named function as an expression
+================================================================================
+
+let g = f h(x) = x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (functionDeclaration
+          (identifier)
+          (parameterList
+            (parameter
+              (identifier)))
           (expression
             (identifier)))))))

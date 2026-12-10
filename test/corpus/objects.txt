@@ -1,0 +1,115 @@
+================================================================================
+Anonymous object literal
+================================================================================
+
+new { x: 3, y: 4 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (objectLiteral
+        (objectLiteralEntry
+          (identifier)
+          (expression
+            (number)))
+        (objectLiteralEntry
+          (identifier)
+          (expression
+            (number)))))))
+
+================================================================================
+Nested object literals without commas
+================================================================================
+
+new { from: new { x: 1 } to: new { x: n } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (objectLiteral
+        (objectLiteralEntry
+          (identifier)
+          (expression
+            (objectLiteral
+              (objectLiteralEntry
+                (identifier)
+                (expression
+                  (number))))))
+        (objectLiteralEntry
+          (identifier)
+          (expression
+            (objectLiteral
+              (objectLiteralEntry
+                (identifier)
+                (expression
+                  (identifier))))))))))
+
+================================================================================
+Struct literal
+================================================================================
+
+new Point { x: 3, y: 4 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (structLiteral
+        (namedType
+          (identifier))
+        (objectLiteralEntry
+          (identifier)
+          (expression
+            (number)))
+        (objectLiteralEntry
+          (identifier)
+          (expression
+            (number)))))))
+
+================================================================================
+Struct literal with module path and field access
+================================================================================
+
+new shapes::Point { x: 1 }.x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (fieldAccess
+        (expression
+          (structLiteral
+            (namedType
+              (identifier)
+              (identifier))
+            (objectLiteralEntry
+              (identifier)
+              (expression
+                (number)))))
+        (identifier)))))
+
+================================================================================
+Object literal with method
+================================================================================
+
+new { sound: f() = "woof" }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (objectLiteral
+        (objectLiteralEntry
+          (identifier)
+          (expression
+            (lambda
+              (parameterList)
+              (expression
+                (string)))))))))

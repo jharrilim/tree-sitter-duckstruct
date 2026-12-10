@@ -1,0 +1,179 @@
+================================================================================
+Annotated let
+================================================================================
+
+let origin: Point = new Point { x: 0, y: 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (namedType
+          (identifier)))
+      (expression
+        (structLiteral
+          (namedType
+            (identifier))
+          (objectLiteralEntry
+            (identifier)
+            (expression
+              (number)))
+          (objectLiteralEntry
+            (identifier)
+            (expression
+              (number))))))))
+
+================================================================================
+Annotated parameters and return type
+================================================================================
+
+f label(name: string, n: number): string { name }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier))))
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)))))
+      (typeAnnotation
+        (namedType
+          (identifier)))
+      (block
+        (statement
+          (expression
+            (identifier)))))))
+
+================================================================================
+Shape type
+================================================================================
+
+f dist2(p: { x: number, y: number }): number = p.x * p.y
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (shapeType
+              (shapeField
+                (identifier)
+                (typeAnnotation
+                  (namedType
+                    (identifier))))
+              (shapeField
+                (identifier)
+                (typeAnnotation
+                  (namedType
+                    (identifier))))))))
+      (typeAnnotation
+        (namedType
+          (identifier)))
+      (expression
+        (binaryExpression
+          (expression
+            (fieldAccess
+              (expression
+                (identifier))
+              (identifier)))
+          (expression
+            (fieldAccess
+              (expression
+                (identifier))
+              (identifier))))))))
+
+================================================================================
+Array and qualified types
+================================================================================
+
+let xs: [[shapes::Point]] = ys
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (arrayType
+          (arrayType
+            (namedType
+              (identifier)
+              (identifier)))))
+      (expression
+        (identifier)))))
+
+================================================================================
+Function type and annotated lambda
+================================================================================
+
+let inc: f(number): number = f(x: number): number = x + 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (functionType
+          (namedType
+            (identifier))
+          (typeAnnotation
+            (namedType
+              (identifier)))))
+      (expression
+        (lambda
+          (parameterList
+            (parameter
+              (identifier)
+              (typeAnnotation
+                (namedType
+                  (identifier)))))
+          (typeAnnotation
+            (namedType
+              (identifier)))
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (number)))))))))
+
+================================================================================
+Annotated destructuring
+================================================================================
+
+let { x, y }: Point = p
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (objectPattern
+        (identifier)
+        (identifier))
+      (typeAnnotation
+        (namedType
+          (identifier)))
+      (expression
+        (identifier)))))

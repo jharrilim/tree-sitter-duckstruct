@@ -1,0 +1,88 @@
+================================================================================
+Object destructuring
+================================================================================
+
+let { x, y } = p
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (objectPattern
+        (identifier)
+        (identifier))
+      (expression
+        (identifier)))))
+
+================================================================================
+Object destructuring with alias
+================================================================================
+
+let { x, y: why } = p
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (objectPattern
+        (identifier)
+        (patternField
+          (identifier)
+          (identifier)))
+      (expression
+        (identifier)))))
+
+================================================================================
+Array destructuring
+================================================================================
+
+let [a, _, c] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (identifier)
+        (identifier)
+        (identifier))
+      (expression
+        (identifier)))))
+
+================================================================================
+Nested patterns
+================================================================================
+
+let { at: { x: px }, tags: [first, second] } = l
+let [{ x }, b] = ys
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (objectPattern
+        (patternField
+          (identifier)
+          (objectPattern
+            (patternField
+              (identifier)
+              (identifier))))
+        (patternField
+          (identifier)
+          (arrayPattern
+            (identifier)
+            (identifier))))
+      (expression
+        (identifier))))
+  (statement
+    (assignment
+      (arrayPattern
+        (objectPattern
+          (identifier))
+        (identifier))
+      (expression
+        (identifier)))))
