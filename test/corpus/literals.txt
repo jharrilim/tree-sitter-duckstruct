@@ -154,3 +154,25 @@ let zs = [[1, 2], [3, 4],]
                 (number))
               (expression
                 (number)))))))))
+
+================================================================================
+String escapes
+================================================================================
+
+print("say \"hi\"\n" + "back\\slash")
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (binaryExpression
+              (expression
+                (string))
+              (expression
+                (string)))))))))

@@ -322,6 +322,10 @@
           "named": true
         },
         {
+          "type": "isExpression",
+          "named": true
+        },
+        {
           "type": "lambda",
           "named": true
         },
@@ -623,6 +627,52 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "isExpression",
+    "named": true,
+    "fields": {
+      "left": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "arrayType",
+            "named": true
+          },
+          {
+            "type": "functionType",
+            "named": true
+          },
+          {
+            "type": "namedType",
+            "named": true
+          },
+          {
+            "type": "parenthesizedType",
+            "named": true
+          },
+          {
+            "type": "shapeType",
+            "named": true
+          },
+          {
+            "type": "unionType",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -1386,6 +1436,10 @@
   },
   {
     "type": "in",
+    "named": false
+  },
+  {
+    "type": "is",
     "named": false
   },
   {

@@ -47,7 +47,8 @@ module.exports = grammar({
     // A fraction needs digits on both sides of the `.`, so `1.foo()` is a
     // method call on `1`.
     number: $ => /[0-9]+(\.[0-9]+)?/,
-    string: $ => /"[^"]*"/,
+    // A backslash escapes the next character, so `\"` doesn't end the string.
+    string: $ => /"([^"\\]|\\(.|\n))*"/,
     boolean: $ => choice('true', 'false'),
 
     statement: $ => seq(
@@ -249,6 +250,7 @@ module.exports = grammar({
       $.fieldAccess,
       $.functionCall,
       $.binaryExpression,
+      $.isExpression,
       $.unaryExpression,
       $.conditionalExpression,
       $.forExpression,
@@ -322,6 +324,13 @@ module.exports = grammar({
         field('right', $.expression),
       ))),
     ),
+
+    // x is number | string. The right side is a type, not an expression.
+    isExpression: $ => prec.left(PREC.equality, seq(
+      field('left', $.expression),
+      'is',
+      field('type', $._type),
+    )),
 
     unaryExpression: $ => prec(PREC.unary, seq(
       field('operator', choice('!', '-')),

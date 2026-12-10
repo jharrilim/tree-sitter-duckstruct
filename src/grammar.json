@@ -35,7 +35,7 @@
     },
     "string": {
       "type": "PATTERN",
-      "value": "\"[^\"]*\""
+      "value": "\"([^\"\\\\]|\\\\(.|\\n))*\""
     },
     "boolean": {
       "type": "CHOICE",
@@ -1174,6 +1174,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "isExpression"
+        },
+        {
+          "type": "SYMBOL",
           "name": "unaryExpression"
         },
         {
@@ -1896,6 +1900,35 @@
           }
         }
       ]
+    },
+    "isExpression": {
+      "type": "PREC_LEFT",
+      "value": 3,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "left",
+            "content": {
+              "type": "SYMBOL",
+              "name": "expression"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "is"
+          },
+          {
+            "type": "FIELD",
+            "name": "type",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_type"
+            }
+          }
+        ]
+      }
     },
     "unaryExpression": {
       "type": "PREC",

@@ -161,6 +161,7 @@
   "impl"
   "new"
   "use"
+  "is"
   (visibility)
 ] @keyword
 

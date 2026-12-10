@@ -1,0 +1,182 @@
+================================================================================
+Type test
+================================================================================
+
+x is number
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (isExpression
+        (expression
+          (identifier))
+        (namedType
+          (identifier))))))
+
+================================================================================
+Type test against a union binds the whole union
+================================================================================
+
+x is number | string
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (isExpression
+        (expression
+          (identifier))
+        (unionType
+          (namedType
+            (identifier))
+          (namedType
+            (identifier)))))))
+
+================================================================================
+Type tests joined with &&
+================================================================================
+
+x is Point && y is [number]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (isExpression
+            (expression
+              (identifier))
+            (namedType
+              (identifier))))
+        (expression
+          (isExpression
+            (expression
+              (identifier))
+            (arrayType
+              (namedType
+                (identifier)))))))))
+
+================================================================================
+Type test in if condition
+================================================================================
+
+if x is number | string { 1 } else { x is Point && y is [number] }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (isExpression
+            (expression
+              (identifier))
+            (unionType
+              (namedType
+                (identifier))
+              (namedType
+                (identifier)))))
+        (expression
+          (block
+            (statement
+              (expression
+                (number)))))
+        (expression
+          (block
+            (statement
+              (expression
+                (binaryExpression
+                  (expression
+                    (isExpression
+                      (expression
+                        (identifier))
+                      (namedType
+                        (identifier))))
+                  (expression
+                    (isExpression
+                      (expression
+                        (identifier))
+                      (arrayType
+                        (namedType
+                          (identifier))))))))))))))
+
+================================================================================
+Type test binds looser than comparison
+================================================================================
+
+a < b is boolean
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (isExpression
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (identifier))))
+        (namedType
+          (identifier))))))
+
+================================================================================
+Type test against shape and function types
+================================================================================
+
+p is { x: number } || g is f(number): string
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (isExpression
+            (expression
+              (identifier))
+            (shapeType
+              (shapeField
+                (identifier)
+                (typeAnnotation
+                  (namedType
+                    (identifier)))))))
+        (expression
+          (isExpression
+            (expression
+              (identifier))
+            (functionType
+              (namedType
+                (identifier))
+              (typeAnnotation
+                (namedType
+                  (identifier))))))))))
+
+================================================================================
+Type test on a field access
+================================================================================
+
+l.at is shapes::Point
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (isExpression
+        (expression
+          (fieldAccess
+            (expression
+              (identifier))
+            (identifier)))
+        (namedType
+          (identifier)
+          (identifier))))))
