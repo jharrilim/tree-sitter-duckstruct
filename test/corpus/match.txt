@@ -711,3 +711,34 @@ match v { array [[0, x], ...more] => x, _ => 0 }
               (identifier)))
           (expression
             (number)))))))
+
+================================================================================
+Match case with a bare rest in the middle
+================================================================================
+
+match xs { array [first, ..., last] => first, _ => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (arrayPattern
+              (identifier)
+              (restPattern)
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))

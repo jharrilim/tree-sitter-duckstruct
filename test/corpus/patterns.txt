@@ -236,3 +236,95 @@ let { kind: "circle", size, n: -3, on: false } = s
             (boolean))))
       (expression
         (identifier)))))
+
+================================================================================
+Rest pattern in the middle
+================================================================================
+
+let [first, ...middle, last] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (identifier)
+        (restPattern
+          (identifier))
+        (identifier))
+      (expression
+        (identifier)))))
+
+================================================================================
+Rest pattern first
+================================================================================
+
+let [...init, last] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (restPattern
+          (identifier))
+        (identifier))
+      (expression
+        (identifier)))))
+
+================================================================================
+Bare rest pattern
+================================================================================
+
+let [head, ...] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (identifier)
+        (restPattern))
+      (expression
+        (identifier)))))
+
+================================================================================
+Name right after a rest belongs to it
+================================================================================
+
+let [... a b] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (restPattern
+          (identifier))
+        (identifier))
+      (expression
+        (identifier)))))
+
+================================================================================
+Several rest patterns parse
+================================================================================
+
+let [...a, x, ...b] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (restPattern
+          (identifier))
+        (identifier)
+        (restPattern
+          (identifier)))
+      (expression
+        (identifier)))))

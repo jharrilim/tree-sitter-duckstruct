@@ -189,11 +189,17 @@ module.exports = grammar({
       ':',
       field('pattern', choice($._pattern, $.literalPattern)),
     ),
-    // [a, _, { x }, [y, 2], -1, ...rest]. A rest pattern can only come last.
+    // [a, _, { x }, [y, 2], -1, ...rest]. A rest pattern can go anywhere; the
+    // compiler reports more than one later.
     arrayPattern: $ => seq(
       '[',
-      looseList(choice($.identifier, $.objectPattern, $.arrayPattern, $.literalPattern)),
-      optional(seq($.restPattern, optional(','))),
+      looseList(choice(
+        $.identifier,
+        $.objectPattern,
+        $.arrayPattern,
+        $.literalPattern,
+        $.restPattern,
+      )),
       ']',
     ),
     // 0, -1, "circle", true: the value there must equal it.
@@ -203,8 +209,9 @@ module.exports = grammar({
       $.string,
       $.boolean,
     ),
-    // ...rest
-    restPattern: $ => seq('...', $.identifier),
+    // ...rest, or a bare ... that skips elements. As in the compiler, a name
+    // right after `...` belongs to it, even without a comma: `[... a b]`.
+    restPattern: $ => prec.right(seq('...', optional($.identifier))),
 
     // Types (docs/design/type-annotations.md)
     typeAnnotation: $ => seq(':', $._type),
