@@ -1258,6 +1258,14 @@
         },
         {
           "type": "SYMBOL",
+          "name": "awaitExpression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "syncExpression"
+        },
+        {
+          "type": "SYMBOL",
           "name": "conditionalExpression"
         },
         {
@@ -2032,6 +2040,40 @@
                 }
               ]
             }
+          },
+          {
+            "type": "SYMBOL",
+            "name": "expression"
+          }
+        ]
+      }
+    },
+    "awaitExpression": {
+      "type": "PREC",
+      "value": 7,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "await"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "expression"
+          }
+        ]
+      }
+    },
+    "syncExpression": {
+      "type": "PREC",
+      "value": 7,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "sync"
           },
           {
             "type": "SYMBOL",

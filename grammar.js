@@ -269,6 +269,8 @@ module.exports = grammar({
       $.binaryExpression,
       $.isExpression,
       $.unaryExpression,
+      $.awaitExpression,
+      $.syncExpression,
       $.conditionalExpression,
       $.forExpression,
       $.matchExpression,
@@ -354,6 +356,12 @@ module.exports = grammar({
       field('operator', choice('!', '-')),
       $.expression,
     )),
+
+    // await read(p).trim(). Binds like unary `!`: calls and field access bind
+    // tighter, binary operators looser.
+    awaitExpression: $ => prec(PREC.unary, seq('await', $.expression)),
+    // sync load(p)
+    syncExpression: $ => prec(PREC.unary, seq('sync', $.expression)),
 
     // if cond then-expr [else else-expr]
     conditionalExpression: $ => prec.right(PREC.body, seq(

@@ -176,6 +176,8 @@
   "new"
   "use"
   "is"
+  "await"
+  "sync"
   (visibility)
 ] @keyword
 

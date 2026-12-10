@@ -150,6 +150,21 @@
     }
   },
   {
+    "type": "awaitExpression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "binaryExpression",
     "named": true,
     "fields": {
@@ -298,6 +313,10 @@
           "named": true
         },
         {
+          "type": "awaitExpression",
+          "named": true
+        },
+        {
           "type": "binaryExpression",
           "named": true
         },
@@ -367,6 +386,10 @@
         },
         {
           "type": "structLiteral",
+          "named": true
+        },
+        {
+          "type": "syncExpression",
           "named": true
         },
         {
@@ -1330,6 +1353,21 @@
     }
   },
   {
+    "type": "syncExpression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "traitDeclaration",
     "named": true,
     "fields": {
@@ -1633,6 +1671,10 @@
     "named": false
   },
   {
+    "type": "await",
+    "named": false
+  },
+  {
     "type": "comment",
     "named": true
   },
@@ -1698,6 +1740,10 @@
   },
   {
     "type": "struct",
+    "named": false
+  },
+  {
+    "type": "sync",
     "named": false
   },
   {

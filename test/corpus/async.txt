@@ -1,0 +1,184 @@
+================================================================================
+Await takes a method call chain
+================================================================================
+
+let a = await read(p).trim()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (awaitExpression
+          (expression
+            (functionCall
+              (expression
+                (fieldAccess
+                  (expression
+                    (functionCall
+                      (expression
+                        (identifier))
+                      (argumentList
+                        (expression
+                          (identifier)))))
+                  (identifier)))
+              (argumentList))))))))
+
+================================================================================
+Binary operators bind looser than await
+================================================================================
+
+let b = await x + 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (binaryExpression
+          (expression
+            (awaitExpression
+              (expression
+                (identifier))))
+          (expression
+            (number)))))))
+
+================================================================================
+Sync expression
+================================================================================
+
+let c = sync load(p)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (syncExpression
+          (expression
+            (functionCall
+              (expression
+                (identifier))
+              (argumentList
+                (expression
+                  (identifier))))))))))
+
+================================================================================
+Await as an argument
+================================================================================
+
+print(await load("a.txt"))
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (awaitExpression
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (string))))))))))))
+
+================================================================================
+Await an array into a destructuring let
+================================================================================
+
+let [a, b] = await [read("a"), read("b")]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (identifier)
+        (identifier))
+      (expression
+        (awaitExpression
+          (expression
+            (arrayLiteral
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (string)))))
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (string))))))))))))
+
+================================================================================
+Await as a top-level statement
+================================================================================
+
+await write("out.txt", "x")
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (awaitExpression
+        (expression
+          (functionCall
+            (expression
+              (identifier))
+            (argumentList
+              (expression
+                (string))
+              (expression
+                (string)))))))))
+
+================================================================================
+Await and sync combined with && and !
+================================================================================
+
+!await ok() && sync done(x).flag
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (unaryExpression
+            (expression
+              (awaitExpression
+                (expression
+                  (functionCall
+                    (expression
+                      (identifier))
+                    (argumentList)))))))
+        (expression
+          (syncExpression
+            (expression
+              (fieldAccess
+                (expression
+                  (functionCall
+                    (expression
+                      (identifier))
+                    (argumentList
+                      (expression
+                        (identifier)))))
+                (identifier)))))))))
