@@ -188,13 +188,16 @@ module.exports = grammar({
       ':',
       field('pattern', $._pattern),
     ),
-    // [a, _, { x }]. The compiler doesn't accept an array pattern directly
-    // inside another one.
+    // [a, _, { x }, ...rest]. The compiler doesn't accept an array pattern directly
+    // inside another one. A rest pattern can only come last.
     arrayPattern: $ => seq(
       '[',
       looseList(choice($.identifier, $.objectPattern)),
+      optional(seq($.restPattern, optional(','))),
       ']',
     ),
+    // ...rest
+    restPattern: $ => seq('...', $.identifier),
 
     // Types (docs/design/type-annotations.md)
     typeAnnotation: $ => seq(':', $._type),

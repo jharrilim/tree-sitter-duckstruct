@@ -569,3 +569,34 @@ match v { number where v > 0 => 1, _ => 0 }
               (identifier)))
           (expression
             (number)))))))
+
+================================================================================
+Match case with a rest pattern
+================================================================================
+
+match v { array [a, ...more] => a, _ => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (arrayPattern
+              (identifier)
+              (restPattern
+                (identifier))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))

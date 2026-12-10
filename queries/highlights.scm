@@ -85,6 +85,9 @@
 (arrayPattern
   (identifier) @local.definition)
 
+(restPattern
+  (identifier) @local.definition)
+
 (patternField
   pattern: (identifier) @local.definition)
 
@@ -148,6 +151,7 @@
   "&&"
   "||"
   "=>"
+  "..."
 ] @operator
 
 [

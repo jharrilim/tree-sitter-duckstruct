@@ -86,3 +86,79 @@ let [{ x }, b] = ys
         (identifier))
       (expression
         (identifier)))))
+
+================================================================================
+Rest pattern in let
+================================================================================
+
+let [first, ...rest] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (identifier)
+        (restPattern
+          (identifier)))
+      (expression
+        (identifier)))))
+
+================================================================================
+Rest pattern with a trailing comma
+================================================================================
+
+let [x, y, ...others,] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (identifier)
+        (identifier)
+        (restPattern
+          (identifier)))
+      (expression
+        (identifier)))))
+
+================================================================================
+Rest pattern alone
+================================================================================
+
+let [...all] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (restPattern
+          (identifier)))
+      (expression
+        (identifier)))))
+
+================================================================================
+Rest pattern after an object pattern, nested in an object pattern
+================================================================================
+
+let { tags: [{ name }, ...more] } = l
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (objectPattern
+        (patternField
+          (identifier)
+          (arrayPattern
+            (objectPattern
+              (identifier))
+            (restPattern
+              (identifier)))))
+      (expression
+        (identifier)))))
