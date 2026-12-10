@@ -368,10 +368,21 @@ module.exports = grammar({
       '}',
     ),
     matchCase: $ => seq(
-      field('pattern', $.matchPattern),
+      field('pattern', choice($.matchPattern, $.matchLiteral)),
+      optional(field('guard', $.matchGuard)),
       '=>',
       field('value', $.expression),
     ),
+    // 0, -1, "quit", true. The compiler parses any expression that starts with
+    // one of these; in practice it is a literal.
+    matchLiteral: $ => choice(
+      $.number,
+      seq('-', $.number),
+      $.string,
+      $.boolean,
+    ),
+    // number n where n > 0 => ...
+    matchGuard: $ => seq('where', $.expression),
     // A type, then optionally a name for the value (`Named n`) or a destructuring
     // pattern as in `let` (`Point { x, y: h }`, `array [a, _]`). `_` matches anything.
     matchPattern: $ => seq(

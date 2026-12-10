@@ -723,10 +723,24 @@
     "type": "matchCase",
     "named": true,
     "fields": {
+      "guard": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "matchGuard",
+            "named": true
+          }
+        ]
+      },
       "pattern": {
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "matchLiteral",
+            "named": true
+          },
           {
             "type": "matchPattern",
             "named": true
@@ -766,6 +780,44 @@
       "types": [
         {
           "type": "matchCase",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "matchGuard",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "matchLiteral",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "string",
           "named": true
         }
       ]

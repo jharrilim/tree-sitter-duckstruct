@@ -409,3 +409,163 @@ match v { Point | Line { x } => x, _ => 0 }
               (identifier)))
           (expression
             (number)))))))
+
+================================================================================
+Match literal cases and a guard
+================================================================================
+
+match v { 0 => a, -1 => b, "quit" => c, true => d, number n where n > 0 => e, _ => g }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchLiteral
+            (number))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchLiteral
+            (number))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchLiteral
+            (string))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchLiteral
+            (boolean))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (identifier))
+          (matchGuard
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number)))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Match guard after an array pattern
+================================================================================
+
+match v { array [first] where first == 0 => x, array => y }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (arrayPattern
+              (identifier)))
+          (matchGuard
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number)))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Match guard on a literal case
+================================================================================
+
+match v { "a" where ok => y, 2.5 where a && b => z }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchLiteral
+            (string))
+          (matchGuard
+            (expression
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchLiteral
+            (number))
+          (matchGuard
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier)))))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Match guard on a type without a name
+================================================================================
+
+match v { number where v > 0 => 1, _ => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (matchGuard
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number)))))
+          (expression
+            (number)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))
