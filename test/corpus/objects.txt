@@ -2,7 +2,7 @@
 Anonymous object literal
 ================================================================================
 
-new { x: 3, y: 4 }
+{ x: 3, y: "a" }
 
 --------------------------------------------------------------------------------
 
@@ -17,13 +17,109 @@ new { x: 3, y: 4 }
         (objectLiteralEntry
           (identifier)
           (expression
-            (number)))))))
+            (string)))))))
+
+================================================================================
+Object literal with shorthand fields
+================================================================================
+
+let o = { x, y: 2, z }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (objectLiteral
+          (shorthandField
+            (identifier))
+          (objectLiteralEntry
+            (identifier)
+            (expression
+              (number)))
+          (shorthandField
+            (identifier)))))))
+
+================================================================================
+Object literal with one shorthand field and a trailing comma
+================================================================================
+
+let o = { x, }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (objectLiteral
+          (shorthandField
+            (identifier)))))))
+
+================================================================================
+Braces with a lone name are a block
+================================================================================
+
+let b = { x }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (block
+          (statement
+            (expression
+              (identifier))))))))
+
+================================================================================
+Empty braces are a block
+================================================================================
+
+let b = {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (block)))))
+
+================================================================================
+Braces with statements are a block
+================================================================================
+
+let b = { let a = 1; a }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (block
+          (statement
+            (assignment
+              (identifier)
+              (expression
+                (number))))
+          (statement
+            (expression
+              (identifier))))))))
 
 ================================================================================
 Nested object literals without commas
 ================================================================================
 
-new { from: new { x: 1 } to: new { x: n } }
+{ from: { x: 1 } to: { x: n } }
 
 --------------------------------------------------------------------------------
 
@@ -49,10 +145,30 @@ new { from: new { x: 1 } to: new { x: n } }
                   (identifier))))))))))
 
 ================================================================================
+Object literal with method
+================================================================================
+
+{ sound: f() = "woof" }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (objectLiteral
+        (objectLiteralEntry
+          (identifier)
+          (expression
+            (lambda
+              (parameterList)
+              (expression
+                (string)))))))))
+
+================================================================================
 Struct literal
 ================================================================================
 
-new Point { x: 3, y: 4 }
+Point { x: 3, y: 4 }
 
 --------------------------------------------------------------------------------
 
@@ -72,10 +188,48 @@ new Point { x: 3, y: 4 }
             (number)))))))
 
 ================================================================================
+Struct literal with shorthand fields
+================================================================================
+
+let p = Point { x, y }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (structLiteral
+          (namedType
+            (identifier))
+          (shorthandField
+            (identifier))
+          (shorthandField
+            (identifier)))))))
+
+================================================================================
+Empty struct literal
+================================================================================
+
+let d = Dog { }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (structLiteral
+          (namedType
+            (identifier)))))))
+
+================================================================================
 Struct literal with module path and field access
 ================================================================================
 
-new shapes::Point { x: 1 }.x
+a::b::Name { x: 1 }.x
 
 --------------------------------------------------------------------------------
 
@@ -87,6 +241,7 @@ new shapes::Point { x: 1 }.x
           (structLiteral
             (namedType
               (identifier)
+              (identifier)
               (identifier))
             (objectLiteralEntry
               (identifier)
@@ -95,21 +250,275 @@ new shapes::Point { x: 1 }.x
         (identifier)))))
 
 ================================================================================
-Object literal with method
+Struct literal as an argument and in an array
 ================================================================================
 
-new { sound: f() = "woof" }
+print(dist2(Point { x: 1, y: 2 }), [Point { x }])
 
 --------------------------------------------------------------------------------
 
 (source_file
   (statement
     (expression
-      (objectLiteral
-        (objectLiteralEntry
-          (identifier)
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
           (expression
-            (lambda
-              (parameterList)
+            (functionCall
               (expression
-                (string)))))))))
+                (identifier))
+              (argumentList
+                (expression
+                  (structLiteral
+                    (namedType
+                      (identifier))
+                    (objectLiteralEntry
+                      (identifier)
+                      (expression
+                        (number)))
+                    (objectLiteralEntry
+                      (identifier)
+                      (expression
+                        (number))))))))
+          (expression
+            (arrayLiteral
+              (expression
+                (structLiteral
+                  (namedType
+                    (identifier))
+                  (shorthandField
+                    (identifier)))))))))))
+
+================================================================================
+Struct literal in a block
+================================================================================
+
+f origin() { Point { x: 0, y: 0 } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList)
+      (block
+        (statement
+          (expression
+            (structLiteral
+              (namedType
+                (identifier))
+              (objectLiteralEntry
+                (identifier)
+                (expression
+                  (number)))
+              (objectLiteralEntry
+                (identifier)
+                (expression
+                  (number))))))))))
+
+================================================================================
+Block after an if header is the body
+================================================================================
+
+if ok { x }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))))))
+
+================================================================================
+Block after an if header with else
+================================================================================
+
+if ok { x } else { y }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))))))
+
+================================================================================
+Statement after an if with a block body
+================================================================================
+
+if ok { x }
+print(y)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier))))))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (identifier)))))))
+
+================================================================================
+Bracketed struct literal in an if condition
+================================================================================
+
+if p == (Point { x: 1 }) { 1 } else { 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (parenthesizedExpression
+                (expression
+                  (structLiteral
+                    (namedType
+                      (identifier))
+                    (objectLiteralEntry
+                      (identifier)
+                      (expression
+                        (number)))))))))
+        (expression
+          (block
+            (statement
+              (expression
+                (number)))))
+        (expression
+          (block
+            (statement
+              (expression
+                (number)))))))))
+
+================================================================================
+Block after a for header is the body
+================================================================================
+
+for v in xs where ok { v }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))))))
+
+================================================================================
+Struct literals inside if and else bodies
+================================================================================
+
+if c { Point { x } } else { Q { } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (structLiteral
+                  (namedType
+                    (identifier))
+                  (shorthandField
+                    (identifier)))))))
+        (expression
+          (block
+            (statement
+              (expression
+                (structLiteral
+                  (namedType
+                    (identifier)))))))))))
+
+================================================================================
+Struct literal in a match case value
+================================================================================
+
+match v { number n => Point { x: n }, _ => Point { x: 0 } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (identifier))
+          (expression
+            (structLiteral
+              (namedType
+                (identifier))
+              (objectLiteralEntry
+                (identifier)
+                (expression
+                  (identifier))))))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (structLiteral
+              (namedType
+                (identifier))
+              (objectLiteralEntry
+                (identifier)
+                (expression
+                  (number))))))))))

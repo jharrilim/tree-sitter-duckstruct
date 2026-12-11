@@ -962,10 +962,14 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "objectLiteralEntry",
+          "named": true
+        },
+        {
+          "type": "shorthandField",
           "named": true
         }
       ]
@@ -1217,6 +1221,21 @@
     }
   },
   {
+    "type": "shorthandField",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "source_file",
     "named": true,
     "fields": {},
@@ -1347,6 +1366,10 @@
       "types": [
         {
           "type": "objectLiteralEntry",
+          "named": true
+        },
+        {
+          "type": "shorthandField",
           "named": true
         }
       ]
@@ -1720,10 +1743,6 @@
   },
   {
     "type": "match",
-    "named": false
-  },
-  {
-    "type": "new",
     "named": false
   },
   {

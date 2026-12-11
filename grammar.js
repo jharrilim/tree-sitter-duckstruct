@@ -26,6 +26,19 @@ const commaSep1 = (rule) => seq(rule, repeat(seq(',', rule)), optional(','));
 /** Zero or more `rule`s, each optionally followed by `separator`. */
 const looseList = (rule, separator = ',') => repeat(seq(rule, optional(separator)));
 
+/**
+ * The two forms of an `if` or `for`: with any expression as its body, and with a
+ * block right after its header. The second scores HEADER_BODY dynamic precedence,
+ * so `if ok { x }` reads `{ x }` as the body rather than `ok { x }` as a struct
+ * literal (see structLiteral). It has to beat two struct literals, as in
+ * `if ok { x } else { y }`, where `else` can otherwise lex as a name.
+ */
+const HEADER_BODY = 3;
+const withHeaderBody = ($, rule) => [
+  prec.dynamic(HEADER_BODY, rule(alias($._blockExpression, $.expression))),
+  rule($.expression),
+];
+
 module.exports = grammar({
   name: 'duckstruct',
 
@@ -37,6 +50,11 @@ module.exports = grammar({
     // `f name(...)` at the start of a statement is a declaration; anywhere else
     // (`let g = f name(x) = x`) the same text is an expression.
     [$.statement, $.expression],
+    // `Name {` is a struct literal, or a name followed by a block (after an `if`
+    // or `for` header). See structLiteral.
+    [$.expression, $.namedType],
+    [$.pathExpression, $.namedType],
+    [$.expression, $._blockExpression],
   ],
 
   rules: {
@@ -286,21 +304,36 @@ module.exports = grammar({
     // Commas between elements are optional, as in the compiler.
     arrayLiteral: $ => seq('[', looseList($.expression), ']'),
 
-    // new { x: 1, y: 2 }
+    // { x: 1, y: "a" }, { x, y }, { x, }. Braces are an object when the first
+    // item is a field: a name followed by `:` or `,`. Otherwise they are a block,
+    // so `{ x }` and `{}` are blocks.
     objectLiteral: $ => seq(
-      'new',
       '{',
-      looseList($.objectLiteralEntry),
+      choice(
+        seq($.objectLiteralEntry, optional(',')),
+        seq($.shorthandField, ','),
+      ),
+      looseList($._objectField),
       '}',
     ),
-    // new Point { x: 1, y: 2 }
-    structLiteral: $ => seq(
-      'new',
+    // Point { x: 1, y }, a::b::Name { x: 1 }, Foo { }
+    //
+    // The compiler reads a name followed by `{` on the same line as a struct
+    // literal, except in the header of an `if`, `for` or `match`, where the `{`
+    // starts the body (as in Rust). A grammar can't see either rule directly, so
+    // both readings are kept and the parse with the higher dynamic precedence
+    // wins: a struct literal scores 1, and a block right after a header scores
+    // HEADER_BODY (see withHeaderBody). A `{` on the next line still reads as a struct literal
+    // here, unlike in the compiler.
+    structLiteral: $ => prec.dynamic(1, seq(
       field('type', $.namedType),
       '{',
-      looseList($.objectLiteralEntry),
+      looseList($._objectField),
       '}',
-    ),
+    )),
+    _objectField: $ => choice($.objectLiteralEntry, $.shorthandField),
+    // `x` as a field: the variable `x` as field `x`.
+    shorthandField: $ => $.identifier,
     objectLiteralEntry: $ => seq(
       field('key', $.identifier),
       ':',
@@ -364,26 +397,32 @@ module.exports = grammar({
     syncExpression: $ => prec(PREC.unary, seq('sync', $.expression)),
 
     // if cond then-expr [else else-expr]
-    conditionalExpression: $ => prec.right(PREC.body, seq(
-      'if',
-      field('condition', $.expression),
-      field('consequence', $.expression),
-      optional(seq('else', field('alternative', $.expression))),
-    )),
+    conditionalExpression: $ => choice(
+      ...withHeaderBody($, body => prec.right(PREC.body, seq(
+        'if',
+        field('condition', $.expression),
+        field('consequence', body),
+        optional(seq('else', field('alternative', $.expression))),
+      ))),
+    ),
 
     // for x in xs where cond |init| |acc, i| body
-    forExpression: $ => prec.right(PREC.body, seq(
-      'for',
-      field('pattern', $.identifier),
-      'in',
-      field('iterable', $.expression),
-      optional(seq('where', field('condition', $.expression))),
-      optional(seq(
-        '|', field('initial', $.expression), '|',
-        optional(field('accumulator', $.foldParameters)),
-      )),
-      field('body', $.expression),
-    )),
+    forExpression: $ => choice(
+      ...withHeaderBody($, body => prec.right(PREC.body, seq(
+        'for',
+        field('pattern', $.identifier),
+        'in',
+        field('iterable', $.expression),
+        optional(seq('where', field('condition', $.expression))),
+        optional(seq(
+          '|', field('initial', $.expression), '|',
+          optional(field('accumulator', $.foldParameters)),
+        )),
+        field('body', body),
+      ))),
+    ),
+    // A block as an expression: the same tree as `expression` holding a block.
+    _blockExpression: $ => $.block,
     // match v { number | boolean n => n, Point => 1, _ => { 2 }, }
     matchExpression: $ => seq(
       'match',

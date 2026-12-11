@@ -67,6 +67,9 @@
 (objectLiteralEntry
   key: (identifier) @variable.other.member)
 
+(shorthandField
+  (identifier) @variable.other.member)
+
 (fieldAccess
   field: (identifier) @variable.other.member)
 
@@ -173,7 +176,6 @@
   "struct"
   "trait"
   "impl"
-  "new"
   "use"
   "is"
   "await"
