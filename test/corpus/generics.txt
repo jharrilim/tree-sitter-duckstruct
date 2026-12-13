@@ -1,0 +1,259 @@
+================================================================================
+Struct with type parameters
+================================================================================
+
+struct Pair<A, B> { first: A, second: B }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (structDeclaration
+      (identifier)
+      (typeParameters
+        (identifier)
+        (identifier))
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier))))
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier)))))))
+
+================================================================================
+Enum with a type parameter
+================================================================================
+
+pub enum Option<T> { Some { value: T }, None }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (enumDeclaration
+      (visibility)
+      (identifier)
+      (typeParameters
+        (identifier))
+      (enumVariant
+        (identifier)
+        (structField
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)))))
+      (enumVariant
+        (identifier)))))
+
+================================================================================
+Type arguments on a parameter
+================================================================================
+
+f g(o: Option<number>) = o
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)
+              (typeArguments
+                (namedType
+                  (identifier)))))))
+      (expression
+        (identifier)))))
+
+================================================================================
+Nested type arguments close with two > tokens
+================================================================================
+
+let x: Option<Pair<number, string>> = p
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (namedType
+          (identifier)
+          (typeArguments
+            (namedType
+              (identifier)
+              (typeArguments
+                (namedType
+                  (identifier))
+                (namedType
+                  (identifier)))))))
+      (expression
+        (identifier)))))
+
+================================================================================
+Type arguments with a qualified name
+================================================================================
+
+f k(r: Result<string, errors::FileError>): Option<[number]> = r
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)
+              (typeArguments
+                (namedType
+                  (identifier))
+                (namedType
+                  (identifier)
+                  (identifier)))))))
+      (typeAnnotation
+        (namedType
+          (identifier)
+          (typeArguments
+            (arrayType
+              (namedType
+                (identifier))))))
+      (expression
+        (identifier)))))
+
+================================================================================
+Type arguments after is
+================================================================================
+
+let b = x is Option<number>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (isExpression
+          (expression
+            (identifier))
+          (namedType
+            (identifier)
+            (typeArguments
+              (namedType
+                (identifier)))))))))
+
+================================================================================
+Type arguments in a match case
+================================================================================
+
+match o { Option<number> n => n, _ => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)
+              (typeArguments
+                (namedType
+                  (identifier))))
+            (identifier))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))
+
+================================================================================
+Struct literal takes no type arguments
+================================================================================
+
+let p = Pair { first: 1, second: "a" }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (structLiteral
+          (namedType
+            (identifier))
+          (objectLiteralEntry
+            (identifier)
+            (expression
+              (number)))
+          (objectLiteralEntry
+            (identifier)
+            (expression
+              (string))))))))
+
+================================================================================
+Less-than in expressions stays an operator
+================================================================================
+
+let c = a < b && c > d
+if a < b { x } else { y }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (binaryExpression
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (identifier))))
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (identifier))))))))
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (identifier))))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))))))

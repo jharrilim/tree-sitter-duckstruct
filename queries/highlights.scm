@@ -43,6 +43,15 @@
 (unionType
   "|" @operator)
 
+(typeParameters
+  (identifier) @type)
+
+(typeParameters
+  ["<" ">"] @punctuation.bracket)
+
+(typeArguments
+  ["<" ">"] @punctuation.bracket)
+
 (structDeclaration
   name: (identifier) @type)
 

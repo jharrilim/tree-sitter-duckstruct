@@ -52,8 +52,8 @@ module.exports = grammar({
     [$.statement, $.expression],
     // `Name {` is a struct literal, or a name followed by a block (after an `if`
     // or `for` header). See structLiteral.
-    [$.expression, $.namedType],
-    [$.pathExpression, $.namedType],
+    [$.expression, $._typeName],
+    [$.pathExpression, $._typeName],
     [$.expression, $._blockExpression],
   ],
 
@@ -105,6 +105,7 @@ module.exports = grammar({
       optional($.visibility),
       'struct',
       field('name', $.identifier),
+      optional(field('typeParameters', $.typeParameters)),
       '{',
       looseList($.structField),
       '}',
@@ -119,6 +120,7 @@ module.exports = grammar({
       optional($.visibility),
       'enum',
       field('name', $.identifier),
+      optional(field('typeParameters', $.typeParameters)),
       '{',
       looseList($.enumVariant),
       '}',
@@ -269,7 +271,17 @@ module.exports = grammar({
     // (f(): number) | string
     parenthesizedType: $ => seq('(', $._type, ')'),
     // number, Point, shapes::Point
-    namedType: $ => seq($.identifier, repeat(seq('::', $.identifier))),
+    // As in the compiler, a `<` after a type name always starts type arguments,
+    // so `x is A < b` reads `A<` as the start of `A<...>`.
+    namedType: $ => prec.right(seq(
+      $._typeName,
+      optional(field('typeArguments', $.typeArguments)),
+    )),
+    _typeName: $ => seq($.identifier, repeat(seq('::', $.identifier))),
+    // Option<Pair<number, string>>. Only in type positions, never in expressions.
+    typeArguments: $ => seq('<', $._type, repeat(seq(',', $._type)), '>'),
+    // struct Pair<A, B> { ... }
+    typeParameters: $ => seq('<', $.identifier, repeat(seq(',', $.identifier)), '>'),
     // [number]
     arrayType: $ => seq('[', $._type, ']'),
     // { x: number, y: number }
@@ -342,7 +354,9 @@ module.exports = grammar({
     // HEADER_BODY (see withHeaderBody). A `{` on the next line still reads as a struct literal
     // here, unlike in the compiler.
     structLiteral: $ => prec.dynamic(1, seq(
-      field('type', $.namedType),
+      // A struct literal's name takes no type arguments, so `<` after a name in an
+      // expression is always less-than.
+      field('type', alias($._typeName, $.namedType)),
       '{',
       looseList($._objectField),
       '}',

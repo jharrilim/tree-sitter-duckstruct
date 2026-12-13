@@ -313,6 +313,16 @@
             "named": true
           }
         ]
+      },
+      "typeParameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "typeParameters",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -1000,7 +1010,18 @@
   {
     "type": "namedType",
     "named": true,
-    "fields": {},
+    "fields": {
+      "typeArguments": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "typeArguments",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,
@@ -1362,6 +1383,16 @@
             "named": true
           }
         ]
+      },
+      "typeParameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "typeParameters",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -1546,6 +1577,56 @@
         },
         {
           "type": "unionType",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "typeArguments",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "arrayType",
+          "named": true
+        },
+        {
+          "type": "functionType",
+          "named": true
+        },
+        {
+          "type": "namedType",
+          "named": true
+        },
+        {
+          "type": "parenthesizedType",
+          "named": true
+        },
+        {
+          "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "unionType",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "typeParameters",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
           "named": true
         }
       ]
