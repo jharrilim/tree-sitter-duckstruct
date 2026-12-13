@@ -601,7 +601,15 @@
         "required": true,
         "types": [
           {
+            "type": "arrayPattern",
+            "named": true
+          },
+          {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "objectPattern",
             "named": true
           }
         ]

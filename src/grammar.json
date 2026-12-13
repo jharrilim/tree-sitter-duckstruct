@@ -3077,7 +3077,7 @@
                   "name": "pattern",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "identifier"
+                    "name": "_pattern"
                   }
                 },
                 {
@@ -3194,7 +3194,7 @@
                 "name": "pattern",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "identifier"
+                  "name": "_pattern"
                 }
               },
               {

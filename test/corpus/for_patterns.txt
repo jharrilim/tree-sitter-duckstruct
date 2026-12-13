@@ -1,0 +1,190 @@
+================================================================================
+For with an object pattern, a where condition and a fold
+================================================================================
+
+for { x, y } in points where x > 0 |0| |acc, i| acc + x * y
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (objectPattern
+          (identifier)
+          (identifier))
+        (expression
+          (identifier))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (number))))
+        (expression
+          (number))
+        (foldParameters
+          (identifier)
+          (identifier))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier))))))))))
+
+================================================================================
+For with an array pattern and a block body
+================================================================================
+
+for [name, count] in pairs { print(name + ": " + count) }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (arrayPattern
+          (identifier)
+          (identifier))
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (binaryExpression
+                        (expression
+                          (binaryExpression
+                            (expression
+                              (identifier))
+                            (expression
+                              (string))))
+                        (expression
+                          (identifier))))))))))))))
+
+================================================================================
+For with a rest pattern and a fold
+================================================================================
+
+for [first, ...rest] in rows |[]| |acc, i| acc.push(first)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (arrayPattern
+          (identifier)
+          (restPattern
+            (identifier)))
+        (expression
+          (identifier))
+        (expression
+          (arrayLiteral))
+        (foldParameters
+          (identifier)
+          (identifier))
+        (expression
+          (functionCall
+            (expression
+              (fieldAccess
+                (expression
+                  (identifier))
+                (identifier)))
+            (argumentList
+              (expression
+                (identifier)))))))))
+
+================================================================================
+For with a nested, renamed pattern
+================================================================================
+
+for { name: who, langs: [main, ...others] } in people { print(who) }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (objectPattern
+          (patternField
+            (identifier)
+            (identifier))
+          (patternField
+            (identifier)
+            (arrayPattern
+              (identifier)
+              (restPattern
+                (identifier)))))
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (identifier))))))))))))
+
+================================================================================
+For with a nested literal pattern
+================================================================================
+
+for { x: 1, y } in points { y }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (objectPattern
+          (patternField
+            (identifier)
+            (literalPattern
+              (number)))
+          (identifier))
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))))))
+
+================================================================================
+For with a name
+================================================================================
+
+for x in xs { x }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))))))

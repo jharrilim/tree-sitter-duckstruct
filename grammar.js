@@ -556,10 +556,12 @@ module.exports = grammar({
     ),
 
     // for x in xs where cond |init| |acc, i| body
+    // The loop variable may take each element apart, as a plain `let` does:
+    // for { name: who, langs: [main, ...others] } in people { print(who) }
     forExpression: $ => choice(
       ...withHeaderBody($, body => prec.right(PREC.body, seq(
         'for',
-        field('pattern', $.identifier),
+        field('pattern', $._pattern),
         'in',
         field('iterable', $.expression),
         optional(seq('where', field('condition', $.expression))),
