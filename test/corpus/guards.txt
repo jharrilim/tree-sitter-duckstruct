@@ -1,0 +1,313 @@
+================================================================================
+Guards at the top of a function's body
+================================================================================
+
+f describe(input) {
+  let Result::Ok { value } = parse(input) else { "not a number" }
+  guard value >= 3 else { "short" }
+  let number n = value else { 0 }
+  let [first, ...rest] = xs else { "empty" }
+  let 0 = p.x else { false }
+  "long: " + value
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)))
+      (block
+        (statement
+          (letElseStatement
+            (matchPattern
+              (namedType
+                (identifier)
+                (identifier))
+              (objectPattern
+                (identifier)))
+            (expression
+              (functionCall
+                (expression
+                  (identifier))
+                (argumentList
+                  (expression
+                    (identifier)))))
+            (block
+              (statement
+                (expression
+                  (string))))))
+        (statement
+          (guardStatement
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number))))
+            (block
+              (statement
+                (expression
+                  (string))))))
+        (statement
+          (letElseStatement
+            (matchPattern
+              (namedType
+                (identifier))
+              (identifier))
+            (expression
+              (identifier))
+            (block
+              (statement
+                (expression
+                  (number))))))
+        (statement
+          (letElseStatement
+            (arrayPattern
+              (identifier)
+              (restPattern
+                (identifier)))
+            (expression
+              (identifier))
+            (block
+              (statement
+                (expression
+                  (string))))))
+        (statement
+          (letElseStatement
+            (matchLiteral
+              (number))
+            (expression
+              (fieldAccess
+                (expression
+                  (identifier))
+                (identifier)))
+            (block
+              (statement
+                (expression
+                  (boolean))))))
+        (statement
+          (expression
+            (binaryExpression
+              (expression
+                (string))
+              (expression
+                (identifier)))))))))
+
+================================================================================
+Guard statement
+================================================================================
+
+guard text != "" else { read("missing.txt").await? }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (guardStatement
+      (expression
+        (binaryExpression
+          (expression
+            (identifier))
+          (expression
+            (string))))
+      (block
+        (statement
+          (expression
+            (tryExpression
+              (expression
+                (awaitExpression
+                  (expression
+                    (functionCall
+                      (expression
+                        (identifier))
+                      (argumentList
+                        (expression
+                          (string))))))))))))))
+
+================================================================================
+Let else with a plain name and a bracketed value ending in a block
+================================================================================
+
+let x = (if c { 1 } else { 2 }) else { 3 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (letElseStatement
+      (identifier)
+      (expression
+        (parenthesizedExpression
+          (expression
+            (conditionalExpression
+              (expression
+                (identifier))
+              (expression
+                (block
+                  (statement
+                    (expression
+                      (number)))))
+              (expression
+                (block
+                  (statement
+                    (expression
+                      (number)))))))))
+      (block
+        (statement
+          (expression
+            (number)))))))
+
+================================================================================
+Let else with literal patterns
+================================================================================
+
+let -1 = n else { 0 }
+let "a" = s else { 0 }
+let true = b else { 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (letElseStatement
+      (matchLiteral
+        (number))
+      (expression
+        (identifier))
+      (block
+        (statement
+          (expression
+            (number))))))
+  (statement
+    (letElseStatement
+      (matchLiteral
+        (string))
+      (expression
+        (identifier))
+      (block
+        (statement
+          (expression
+            (number))))))
+  (statement
+    (letElseStatement
+      (matchLiteral
+        (boolean))
+      (expression
+        (identifier))
+      (block
+        (statement
+          (expression
+            (number)))))))
+
+================================================================================
+Let else with a union type and a name
+================================================================================
+
+let number | string v = n else { 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (letElseStatement
+      (matchPattern
+        (unionType
+          (namedType
+            (identifier))
+          (namedType
+            (identifier)))
+        (identifier))
+      (expression
+        (identifier))
+      (block
+        (statement
+          (expression
+            (number)))))))
+
+================================================================================
+Let else with a type annotation
+================================================================================
+
+let x: number = n else { 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (letElseStatement
+      (identifier)
+      (typeAnnotation
+        (namedType
+          (identifier)))
+      (expression
+        (identifier))
+      (block
+        (statement
+          (expression
+            (number)))))))
+
+================================================================================
+Plain let with a match case's pattern
+================================================================================
+
+let Option::Some { value } = x
+let number n = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (matchPattern
+        (namedType
+          (identifier)
+          (identifier))
+        (objectPattern
+          (identifier)))
+      (expression
+        (identifier))))
+  (statement
+    (assignment
+      (matchPattern
+        (namedType
+          (identifier))
+        (identifier))
+      (expression
+        (number)))))
+
+================================================================================
+Plain let with a name, an object pattern and an array pattern
+================================================================================
+
+let x = 1
+let { a, b: c } = o
+let [d, e] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (assignment
+      (objectPattern
+        (identifier)
+        (patternField
+          (identifier)
+          (identifier)))
+      (expression
+        (identifier))))
+  (statement
+    (assignment
+      (arrayPattern
+        (identifier)
+        (identifier))
+      (expression
+        (identifier)))))

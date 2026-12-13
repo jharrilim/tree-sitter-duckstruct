@@ -116,6 +116,14 @@
             "named": true
           },
           {
+            "type": "matchLiteral",
+            "named": true
+          },
+          {
+            "type": "matchPattern",
+            "named": true
+          },
+          {
             "type": "objectPattern",
             "named": true
           }
@@ -737,6 +745,32 @@
     }
   },
   {
+    "type": "guardStatement",
+    "named": true,
+    "fields": {
+      "alternative": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "implDeclaration",
     "named": true,
     "fields": {
@@ -856,6 +890,68 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "letElseStatement",
+    "named": true,
+    "fields": {
+      "alternative": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
+      "pattern": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "arrayPattern",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "matchLiteral",
+            "named": true
+          },
+          {
+            "type": "matchPattern",
+            "named": true
+          },
+          {
+            "type": "objectPattern",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "typeAnnotation",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -1394,7 +1490,15 @@
           "named": true
         },
         {
+          "type": "guardStatement",
+          "named": true
+        },
+        {
           "type": "implDeclaration",
+          "named": true
+        },
+        {
+          "type": "letElseStatement",
           "named": true
         },
         {
@@ -1995,6 +2099,10 @@
   },
   {
     "type": "for",
+    "named": false
+  },
+  {
+    "type": "guard",
     "named": false
   },
   {

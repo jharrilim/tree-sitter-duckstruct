@@ -84,6 +84,8 @@ module.exports = grammar({
         $.implDeclaration,
         prec(1, $.functionDeclaration),
         $.assignment,
+        $.letElseStatement,
+        $.guardStatement,
         $.expression,
       ),
       optional(';'),
@@ -210,11 +212,52 @@ module.exports = grammar({
     assignment: $ => prec.right(PREC.body, seq(
       optional($.visibility),
       'let',
-      field('pattern', $._pattern),
+      field('pattern', $._letPattern),
       optional(field('type', $.typeAnnotation)),
       '=',
       field('value', $.expression),
     )),
+    // A `let`'s pattern: a name, `{ ... }` or `[ ... ]`, or anything a match case's
+    // pattern can be (`Option::Some { value }`, `number n`, `0`). The checker allows
+    // those only in a `let ... else`. As in the compiler, a name alone is a name,
+    // not a type.
+    _letPattern: $ => choice(
+      prec(1, $.identifier),
+      $.objectPattern,
+      $.arrayPattern,
+      alias($._letMatchPattern, $.matchPattern),
+      $.matchLiteral,
+    ),
+    // A match case's pattern whose type starts with a name: after `let`, `{` and
+    // `[` start a plain pattern.
+    _letMatchPattern: $ => seq(
+      field('type', choice($.namedType, alias($._namedUnionType, $.unionType))),
+      optional(choice(
+        field('name', $.identifier),
+        field('pattern', choice($.objectPattern, $.arrayPattern)),
+      )),
+    ),
+
+    // let Option::Some { value } = xs.find(f(x) = x > 10) else { -1 }
+    // The statements after it run when the pattern matches; otherwise the `else`
+    // block gives the function's value.
+    letElseStatement: $ => prec.right(PREC.body, seq(
+      'let',
+      field('pattern', $._letPattern),
+      optional(field('type', $.typeAnnotation)),
+      '=',
+      field('value', $.expression),
+      'else',
+      field('alternative', $.block),
+    )),
+
+    // guard value >= 3 else { "short" }
+    guardStatement: $ => seq(
+      'guard',
+      field('condition', $.expression),
+      'else',
+      field('alternative', $.block),
+    ),
 
     _pattern: $ => choice(
       $.identifier,

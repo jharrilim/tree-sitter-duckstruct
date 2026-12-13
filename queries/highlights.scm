@@ -112,6 +112,9 @@
 (assignment
   pattern: (identifier) @local.definition)
 
+(letElseStatement
+  pattern: (identifier) @local.definition)
+
 (objectPattern
   (identifier) @local.definition)
 
@@ -228,5 +231,6 @@
   "in"
   "where"
   "break"
+  "guard"
   "match"
 ] @keyword.control
