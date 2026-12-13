@@ -992,6 +992,10 @@
               {
                 "type": "SYMBOL",
                 "name": "literalPattern"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "typedPattern"
               }
             ]
           }
@@ -1031,6 +1035,10 @@
                   },
                   {
                     "type": "SYMBOL",
+                    "name": "typedPattern"
+                  },
+                  {
+                    "type": "SYMBOL",
                     "name": "restPattern"
                   }
                 ]
@@ -1055,6 +1063,147 @@
           "value": "]"
         }
       ]
+    },
+    "typedPattern": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 2,
+          "content": {
+            "type": "PREC_RIGHT",
+            "value": 0,
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "type",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "namedType"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_namedUnionType"
+                        },
+                        "named": true,
+                        "value": "unionType"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "name",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "identifier"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "pattern",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "objectPattern"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "arrayPattern"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 1,
+          "content": {
+            "type": "FIELD",
+            "name": "type",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_pathTypeName"
+              },
+              "named": true,
+              "value": "namedType"
+            }
+          }
+        }
+      ]
+    },
+    "_pathTypeName": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "::"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_namedUnionType": {
+      "type": "PREC_RIGHT",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "namedType"
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "|"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_typeAtom"
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "literalPattern": {
       "type": "CHOICE",
@@ -3174,6 +3323,18 @@
     [
       "expression",
       "_blockExpression"
+    ],
+    [
+      "arrayPattern",
+      "_typeName"
+    ],
+    [
+      "_pattern",
+      "_typeName"
+    ],
+    [
+      "_pathTypeName",
+      "_typeName"
     ]
   ],
   "precedences": [],

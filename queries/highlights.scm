@@ -33,6 +33,9 @@
 (matchPattern
   name: (identifier) @local.definition)
 
+(typedPattern
+  name: (identifier) @local.definition)
+
 ((namedType
   (identifier) @type.builtin)
   (#match? @type.builtin "^(number|string|boolean|array|object|Result|Option|Error)$"))

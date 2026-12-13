@@ -56,6 +56,10 @@
         {
           "type": "restPattern",
           "named": true
+        },
+        {
+          "type": "typedPattern",
+          "named": true
         }
       ]
     }
@@ -1250,6 +1254,10 @@
           {
             "type": "objectPattern",
             "named": true
+          },
+          {
+            "type": "typedPattern",
+            "named": true
           }
         ]
       }
@@ -1685,6 +1693,50 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "typedPattern",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "pattern": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "arrayPattern",
+            "named": true
+          },
+          {
+            "type": "objectPattern",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "namedType",
+            "named": true
+          },
+          {
+            "type": "unionType",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {

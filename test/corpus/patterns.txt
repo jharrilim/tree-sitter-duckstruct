@@ -328,3 +328,240 @@ let [...a, x, ...b] = xs
           (identifier)))
       (expression
         (identifier)))))
+
+================================================================================
+Typed pattern with a nested object pattern
+================================================================================
+
+match r { Result::Err { error: FileError::NotFound { path } } => path, _ => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (typedPattern
+                  (namedType
+                    (identifier)
+                    (identifier))
+                  (objectPattern
+                    (identifier))))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))
+
+================================================================================
+Typed pattern that is a path alone
+================================================================================
+
+match r { Result::Err { error: FileError::Denied } => 1, _ => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (typedPattern
+                  (namedType
+                    (identifier)
+                    (identifier))))))
+          (expression
+            (number)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))
+
+================================================================================
+Typed pattern with a name
+================================================================================
+
+match l { Labeled { label, shape: Shape::Square s } => s.side }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (identifier)
+              (patternField
+                (identifier)
+                (typedPattern
+                  (namedType
+                    (identifier)
+                    (identifier))
+                  (identifier)))))
+          (expression
+            (fieldAccess
+              (expression
+                (identifier))
+              (identifier))))))))
+
+================================================================================
+Typed patterns as array elements
+================================================================================
+
+match v { array [Shape::Circle { radius }, string s, ...] => s }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (arrayPattern
+              (typedPattern
+                (namedType
+                  (identifier)
+                  (identifier))
+                (objectPattern
+                  (identifier)))
+              (typedPattern
+                (namedType
+                  (identifier))
+                (identifier))
+              (restPattern)))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Typed patterns with an array pattern and a name
+================================================================================
+
+match p { Pair { a: array [b], e: number n } => n }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (typedPattern
+                  (namedType
+                    (identifier))
+                  (arrayPattern
+                    (identifier))))
+              (patternField
+                (identifier)
+                (typedPattern
+                  (namedType
+                    (identifier))
+                  (identifier)))))
+          (expression
+            (identifier)))))))
+
+================================================================================
+A bare name after a key stays an alias
+================================================================================
+
+let { c: d, e } = x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (objectPattern
+        (patternField
+          (identifier)
+          (identifier))
+        (identifier))
+      (expression
+        (identifier)))))
+
+================================================================================
+Names without commas form a typed pattern
+================================================================================
+
+let [a b] = xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (typedPattern
+          (namedType
+            (identifier))
+          (identifier)))
+      (expression
+        (identifier)))))
+
+================================================================================
+A path then a pattern without a comma is one typed pattern
+================================================================================
+
+let [A::B { x }, A::C, c] = v
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (typedPattern
+          (namedType
+            (identifier)
+            (identifier))
+          (objectPattern
+            (identifier)))
+        (typedPattern
+          (namedType
+            (identifier)
+            (identifier)))
+        (identifier))
+      (expression
+        (identifier)))))

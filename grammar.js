@@ -55,6 +55,10 @@ module.exports = grammar({
     [$.expression, $._typeName],
     [$.pathExpression, $._typeName],
     [$.expression, $._blockExpression],
+    // `[a b]` and `{ k: a b }`: names, or the typed pattern `a b`. See typedPattern.
+    [$.arrayPattern, $._typeName],
+    [$._pattern, $._typeName],
+    [$._pathTypeName, $._typeName],
   ],
 
   rules: {
@@ -225,7 +229,7 @@ module.exports = grammar({
     patternField: $ => seq(
       field('key', $.identifier),
       ':',
-      field('pattern', choice($._pattern, $.literalPattern)),
+      field('pattern', choice($._pattern, $.literalPattern, $.typedPattern)),
     ),
     // [a, _, { x }, [y, 2], -1, ...rest]. A rest pattern can go anywhere; the
     // compiler reports more than one later.
@@ -236,10 +240,39 @@ module.exports = grammar({
         $.objectPattern,
         $.arrayPattern,
         $.literalPattern,
+        $.typedPattern,
         $.restPattern,
       )),
       ']',
     ),
+    // A part of a pattern that names its type, then a name or a nested pattern:
+    // `FileError::NotFound { path }`, `Shape::Square s`, `array [b]`, or a path
+    // alone: `FileError::Denied`. Only as a field's value or an array element.
+    // As in the compiler, a bare name there stays a binding (`{ c: d }`); a name
+    // starts a type only when `::`, `{`, `[` or another name follows.
+    //
+    // Commas between pattern items are optional, so `[a b]` could be two names and
+    // `[A::B { x }]` a path then an object pattern; the compiler reads both as one
+    // typed pattern. Both readings are kept (declared conflicts) and the typed
+    // pattern with a name or pattern scores 2, beating a bare path (1) followed by
+    // another item.
+    typedPattern: $ => choice(
+      prec.dynamic(2, prec.right(seq(
+        field('type', choice($.namedType, alias($._namedUnionType, $.unionType))),
+        choice(
+          field('name', $.identifier),
+          field('pattern', choice($.objectPattern, $.arrayPattern)),
+        ),
+      ))),
+      prec.dynamic(1, field('type', alias($._pathTypeName, $.namedType))),
+    ),
+    _pathTypeName: $ => seq($.identifier, repeat1(seq('::', $.identifier))),
+    // A union whose first member is a name, as a typed pattern's type must start.
+    _namedUnionType: $ => prec.right(1, seq(
+      $.namedType,
+      repeat1(seq('|', $._typeAtom)),
+    )),
+
     // 0, -1, "circle", true: the value there must equal it.
     literalPattern: $ => choice(
       $.number,
