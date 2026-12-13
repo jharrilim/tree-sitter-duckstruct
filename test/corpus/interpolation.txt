@@ -1,0 +1,176 @@
+================================================================================
+Interpolated string
+================================================================================
+
+let a = "hello ${name}, you have ${n + 1} messages"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (string
+          (interpolation
+            (expression
+              (identifier)))
+          (interpolation
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number))))))))))
+
+================================================================================
+Nested interpolation and a struct literal inside
+================================================================================
+
+let b = "nested: ${"in ${name}"} and ${ {x: 1}.x }"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (string
+          (interpolation
+            (expression
+              (string
+                (interpolation
+                  (expression
+                    (identifier))))))
+          (interpolation
+            (expression
+              (fieldAccess
+                (expression
+                  (objectLiteral
+                    (objectLiteralEntry
+                      (identifier)
+                      (expression
+                        (number)))))
+                (identifier)))))))))
+
+================================================================================
+Escaped and lone dollars are text
+================================================================================
+
+let c = "not \${this} or \$ that, cost $5 or $"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (string)))))
+
+================================================================================
+Multi-line interpolated string
+================================================================================
+
+let d = "line one
+line two ${x} // not a comment
+"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (string
+          (interpolation
+            (expression
+              (identifier))))))))
+
+================================================================================
+Adjacent interpolations
+================================================================================
+
+let g = "${a}${b}"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (string
+          (interpolation
+            (expression
+              (identifier)))
+          (interpolation
+            (expression
+              (identifier))))))))
+
+================================================================================
+Struct literal and call inside an interpolation
+================================================================================
+
+print("at ${P { x: 1 }.x}: ${g("x")}")
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (string
+              (interpolation
+                (expression
+                  (fieldAccess
+                    (expression
+                      (structLiteral
+                        (namedType
+                          (identifier))
+                        (objectLiteralEntry
+                          (identifier)
+                          (expression
+                            (number)))))
+                    (identifier))))
+              (interpolation
+                (expression
+                  (functionCall
+                    (expression
+                      (identifier))
+                    (argumentList
+                      (expression
+                        (string)))))))))))))
+
+================================================================================
+Plain strings with escapes and comment markers
+================================================================================
+
+let e = "a // b"
+let f = "\"quoted\" \\"
+let h = ""
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (string))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (string))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (string)))))

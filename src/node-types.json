@@ -857,6 +857,22 @@
     }
   },
   {
+    "type": "interpolation",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "isExpression",
     "named": true,
     "fields": {
@@ -1567,6 +1583,21 @@
     }
   },
   {
+    "type": "string",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "interpolation",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "structDeclaration",
     "named": true,
     "fields": {
@@ -2028,6 +2059,14 @@
     "named": false
   },
   {
+    "type": "\"",
+    "named": false
+  },
+  {
+    "type": "${",
+    "named": false
+  },
+  {
     "type": "%",
     "named": false
   },
@@ -2201,10 +2240,6 @@
   },
   {
     "type": "root",
-    "named": true
-  },
-  {
-    "type": "string",
     "named": true
   },
   {

@@ -161,6 +161,10 @@
 
 (string) @string
 
+; The expression in `${ ... }` keeps its own highlighting.
+(interpolation
+  ["${" "}"] @punctuation.special)
+
 ((number) @constant.numeric.float
   (#match? @constant.numeric.float "\\."))
 

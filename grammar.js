@@ -73,7 +73,30 @@ module.exports = grammar({
     // method call on `1`.
     number: $ => /[0-9]+(\.[0-9]+)?/,
     // A backslash escapes the next character, so `\"` doesn't end the string.
-    string: $ => /"([^"\\]|\\(.|\n))*"/,
+    // "hello ${name}, you have ${n + 1} messages". A backslash escapes the next
+    // character, so `\${` is text; a `$` not followed by `{` is text too. Strings
+    // may span lines. The text pieces are hidden, so a plain string is just
+    // (string), and each `${ ... }` is an interpolation holding its expression.
+    string: $ => seq(
+      '"',
+      repeat(choice(
+        $._stringText,
+        $._stringEscape,
+        $._stringDollar,
+        $.interpolation,
+      )),
+      token.immediate('"'),
+    ),
+    // Precedence over `//` comments, which would otherwise win as the longer match.
+    _stringText: $ => token.immediate(prec(1, /[^"\\$]+/)),
+    _stringEscape: $ => token.immediate(prec(1, /\\(.|\n)/)),
+    // A `$` alone; `${` is the longer match where a `{` follows.
+    _stringDollar: $ => token.immediate('$'),
+    interpolation: $ => seq(
+      token.immediate('${'),
+      field('value', $.expression),
+      '}',
+    ),
     boolean: $ => choice('true', 'false'),
 
     statement: $ => seq(
