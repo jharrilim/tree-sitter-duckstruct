@@ -1,0 +1,203 @@
+================================================================================
+Try expression
+================================================================================
+
+let n = parse(s)?
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (tryExpression
+          (expression
+            (functionCall
+              (expression
+                (identifier))
+              (argumentList
+                (expression
+                  (identifier))))))))))
+
+================================================================================
+Chained try and field access
+================================================================================
+
+parse(s)?.user?.name
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (fieldAccess
+        (expression
+          (tryExpression
+            (expression
+              (fieldAccess
+                (expression
+                  (tryExpression
+                    (expression
+                      (functionCall
+                        (expression
+                          (identifier))
+                        (argumentList
+                          (expression
+                            (identifier)))))))
+                (identifier)))))
+        (identifier)))))
+
+================================================================================
+Try after postfix await in a chain
+================================================================================
+
+read(p).await?.trim()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (tryExpression
+                (expression
+                  (awaitExpression
+                    (expression
+                      (functionCall
+                        (expression
+                          (identifier))
+                        (argumentList
+                          (expression
+                            (identifier)))))))))
+            (identifier)))
+        (argumentList)))))
+
+================================================================================
+Not binds looser than try
+================================================================================
+
+!ok?
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (unaryExpression
+        (expression
+          (tryExpression
+            (expression
+              (identifier))))))))
+
+================================================================================
+Try binds tighter than binary operators
+================================================================================
+
+a? + b?.len()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (tryExpression
+            (expression
+              (identifier))))
+        (expression
+          (functionCall
+            (expression
+              (fieldAccess
+                (expression
+                  (tryExpression
+                    (expression
+                      (identifier))))
+                (identifier)))
+            (argumentList)))))))
+
+================================================================================
+Built-in Result and Option values
+================================================================================
+
+f half(n): Result<number, string> = if n > 0 { Result::Ok { value: n / 2 } } else { Result::Err { error: "neg" } }
+match o { Option::Some { value } => value, Option::None => 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)))
+      (typeAnnotation
+        (namedType
+          (identifier)
+          (typeArguments
+            (namedType
+              (identifier))
+            (namedType
+              (identifier)))))
+      (expression
+        (conditionalExpression
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (number))))
+          (expression
+            (block
+              (statement
+                (expression
+                  (structLiteral
+                    (namedType
+                      (identifier)
+                      (identifier))
+                    (objectLiteralEntry
+                      (identifier)
+                      (expression
+                        (binaryExpression
+                          (expression
+                            (identifier))
+                          (expression
+                            (number))))))))))
+          (expression
+            (block
+              (statement
+                (expression
+                  (structLiteral
+                    (namedType
+                      (identifier)
+                      (identifier))
+                    (objectLiteralEntry
+                      (identifier)
+                      (expression
+                        (string))))))))))))
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)
+              (identifier))
+            (objectPattern
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)
+              (identifier)))
+          (expression
+            (number)))))))

@@ -459,6 +459,10 @@
           "named": true
         },
         {
+          "type": "tryExpression",
+          "named": true
+        },
+        {
           "type": "unaryExpression",
           "named": true
         }
@@ -1558,6 +1562,21 @@
     }
   },
   {
+    "type": "tryExpression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "typeAnnotation",
     "named": true,
     "fields": {},
@@ -1860,6 +1879,10 @@
   },
   {
     "type": ">=",
+    "named": false
+  },
+  {
+    "type": "?",
     "named": false
   },
   {

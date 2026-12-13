@@ -332,6 +332,7 @@ module.exports = grammar({
       $.unaryExpression,
       $.awaitExpression,
       $.syncExpression,
+      $.tryExpression,
       $.conditionalExpression,
       $.forExpression,
       $.matchExpression,
@@ -442,6 +443,10 @@ module.exports = grammar({
       prec(PREC.unary, seq('await', $.expression)),
       prec(PREC.field, seq($.expression, '.', 'await')),
     ),
+    // parse(s)?: a Result's value, or its error returned from the function.
+    // Binds like field access, so it chains: parse(s)?.user?.name.
+    tryExpression: $ => prec(PREC.field, seq($.expression, '?')),
+
     // sync load(p)
     syncExpression: $ => prec(PREC.unary, seq('sync', $.expression)),
 

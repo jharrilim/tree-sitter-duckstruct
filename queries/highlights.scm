@@ -35,7 +35,16 @@
 
 ((namedType
   (identifier) @type.builtin)
-  (#match? @type.builtin "^(number|string|boolean|array|object)$"))
+  (#match? @type.builtin "^(number|string|boolean|array|object|Result|Option|Error)$"))
+
+; The built-in Error trait, as a bound or in an impl.
+((typeParameter
+  bound: (identifier) @type.builtin)
+  (#eq? @type.builtin "Error"))
+
+((implDeclaration
+  trait: (identifier) @type.builtin)
+  (#eq? @type.builtin "Error"))
 
 (namedType
   (identifier) @type)
@@ -126,6 +135,12 @@
 
 (root) @namespace
 
+; Result::Ok, Option::None: the built-in enums.
+((pathExpression
+  .
+  (identifier) @type.builtin)
+  (#match? @type.builtin "^(Result|Option)$"))
+
 (pathExpression
   (identifier) @namespace
   .
@@ -173,6 +188,7 @@
   "||"
   "=>"
   "..."
+  "?"
 ] @operator
 
 [
