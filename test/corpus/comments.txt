@@ -1,0 +1,178 @@
+================================================================================
+Nested block comment
+================================================================================
+
+/* outer /* inner */ still outer */
+let a = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number)))))
+
+================================================================================
+Multi-line block comment with line comments, quotes and interpolations
+================================================================================
+
+/* over
+   two lines // with a line comment, "quotes" and ${ */
+let a = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number)))))
+
+================================================================================
+Block comments mid-expression
+================================================================================
+
+let a = 1 /* x */ + 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (binaryExpression
+          (expression
+            (number))
+          (comment)
+          (expression
+            (number)))))))
+
+================================================================================
+Block comment directly after division
+================================================================================
+
+print(10 / /* dividing */ 2)
+let t = a /**/ / b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (binaryExpression
+              (expression
+                (number))
+              (comment)
+              (expression
+                (number))))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (binaryExpression
+          (expression
+            (identifier))
+          (comment)
+          (expression
+            (identifier)))))))
+
+================================================================================
+Block comment in a parameter list
+================================================================================
+
+f add(x: number, /* the second */ y: number) = x + y
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier))))
+        (comment)
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)))))
+      (expression
+        (binaryExpression
+          (expression
+            (identifier))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Block comment markers inside a string are text
+================================================================================
+
+let s = "a /* not a comment */ ${b /* but this is */} // nor this"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (string
+          (interpolation
+            (expression
+              (identifier))
+            (comment)))))))
+
+================================================================================
+Commented-out code with comments in it
+================================================================================
+
+/*
+f old(x) {
+  // a line comment
+  x /* and a block one */ + 1
+}
+*/
+let a = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number)))))
+
+================================================================================
+Line comment holding block comment markers
+================================================================================
+
+// line /* comment
+let a = 1 //* also a line comment */
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number))))
+  (comment))

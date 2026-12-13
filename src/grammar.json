@@ -9,22 +9,6 @@
         "name": "statement"
       }
     },
-    "comment": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "//"
-          },
-          {
-            "type": "PATTERN",
-            "value": ".*"
-          }
-        ]
-      }
-    },
     "identifier": {
       "type": "PATTERN",
       "value": "[a-zA-Z_][a-zA-Z0-9_]*"
@@ -72,17 +56,6 @@
           }
         }
       ]
-    },
-    "_stringText": {
-      "type": "IMMEDIATE_TOKEN",
-      "content": {
-        "type": "PREC",
-        "value": 1,
-        "content": {
-          "type": "PATTERN",
-          "value": "[^\"\\\\$]+"
-        }
-      }
     },
     "_stringEscape": {
       "type": "IMMEDIATE_TOKEN",
@@ -3805,7 +3778,20 @@
     ]
   ],
   "precedences": [],
-  "externals": [],
+  "externals": [
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_stringText"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_errorSentinel"
+    }
+  ],
   "inline": [],
   "supertypes": []
 }

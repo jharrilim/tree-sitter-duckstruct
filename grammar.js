@@ -45,6 +45,10 @@ module.exports = grammar({
 
   extras: $ => [/\s/, $.comment],
 
+  // In src/scanner.c: comments, since `/* */` nests, and a string's text, so that
+  // `/*` in a string stays text.
+  externals: $ => [$.comment, $._stringText, $._errorSentinel],
+
   word: $ => $.identifier,
 
   conflicts: $ => [
@@ -67,7 +71,6 @@ module.exports = grammar({
   rules: {
     source_file: $ => repeat($.statement),
 
-    comment: $ => token(seq('//', /.*/)),
     identifier: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
     // A fraction needs digits on both sides of the `.`, so `1.foo()` is a
     // method call on `1`.
@@ -87,8 +90,6 @@ module.exports = grammar({
       )),
       token.immediate('"'),
     ),
-    // Precedence over `//` comments, which would otherwise win as the longer match.
-    _stringText: $ => token.immediate(prec(1, /[^"\\$]+/)),
     _stringEscape: $ => token.immediate(prec(1, /\\(.|\n)/)),
     // A `$` alone; `${` is the longer match where a `{` follows.
     _stringDollar: $ => token.immediate('$'),
