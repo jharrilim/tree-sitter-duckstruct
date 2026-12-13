@@ -635,6 +635,16 @@
             "named": true
           }
         ]
+      },
+      "typeParameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "typeParameters",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -1618,6 +1628,32 @@
     }
   },
   {
+    "type": "typeParameter",
+    "named": true,
+    "fields": {
+      "bound": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "typeParameters",
     "named": true,
     "fields": {},
@@ -1626,7 +1662,7 @@
       "required": true,
       "types": [
         {
-          "type": "identifier",
+          "type": "typeParameter",
           "named": true
         }
       ]

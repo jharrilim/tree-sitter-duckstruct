@@ -11,8 +11,10 @@ struct Pair<A, B> { first: A, second: B }
     (structDeclaration
       (identifier)
       (typeParameters
-        (identifier)
-        (identifier))
+        (typeParameter
+          (identifier))
+        (typeParameter
+          (identifier)))
       (structField
         (identifier)
         (typeAnnotation
@@ -38,7 +40,8 @@ pub enum Option<T> { Some { value: T }, None }
       (visibility)
       (identifier)
       (typeParameters
-        (identifier))
+        (typeParameter
+          (identifier)))
       (enumVariant
         (identifier)
         (structField
@@ -257,3 +260,153 @@ if a < b { x } else { y }
             (statement
               (expression
                 (identifier)))))))))
+
+================================================================================
+Generic function
+================================================================================
+
+f swap<A, B>(p: Pair<A, B>): Pair<B, A> = Pair { first: p.second, second: p.first }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (typeParameters
+        (typeParameter
+          (identifier))
+        (typeParameter
+          (identifier)))
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)
+              (typeArguments
+                (namedType
+                  (identifier))
+                (namedType
+                  (identifier)))))))
+      (typeAnnotation
+        (namedType
+          (identifier)
+          (typeArguments
+            (namedType
+              (identifier))
+            (namedType
+              (identifier)))))
+      (expression
+        (structLiteral
+          (namedType
+            (identifier))
+          (objectLiteralEntry
+            (identifier)
+            (expression
+              (fieldAccess
+                (expression
+                  (identifier))
+                (identifier))))
+          (objectLiteralEntry
+            (identifier)
+            (expression
+              (fieldAccess
+                (expression
+                  (identifier))
+                (identifier)))))))))
+
+================================================================================
+Generic function with a bound
+================================================================================
+
+pub f show<T: Display, U>(x: T, y: U) { x }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (visibility)
+      (identifier)
+      (typeParameters
+        (typeParameter
+          (identifier)
+          (identifier))
+        (typeParameter
+          (identifier)))
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier))))
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)))))
+      (block
+        (statement
+          (expression
+            (identifier)))))))
+
+================================================================================
+Generic impl method
+================================================================================
+
+impl Show for Box { f show<T: Display>(b, x: T) = x }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (implDeclaration
+      (identifier)
+      (identifier)
+      (functionDeclaration
+        (identifier)
+        (typeParameters
+          (typeParameter
+            (identifier)
+            (identifier)))
+        (parameterList
+          (parameter
+            (identifier))
+          (parameter
+            (identifier)
+            (typeAnnotation
+              (namedType
+                (identifier)))))
+        (expression
+          (identifier))))))
+
+================================================================================
+Generic function as an expression
+================================================================================
+
+let g = f id<T>(x: T): T = x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (functionDeclaration
+          (identifier)
+          (typeParameters
+            (typeParameter
+              (identifier)))
+          (parameterList
+            (parameter
+              (identifier)
+              (typeAnnotation
+                (namedType
+                  (identifier)))))
+          (typeAnnotation
+            (namedType
+              (identifier)))
+          (expression
+            (identifier)))))))

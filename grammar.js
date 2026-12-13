@@ -164,6 +164,8 @@ module.exports = grammar({
       optional($.visibility),
       'f',
       field('name', $.identifier),
+      // f swap<A, B>(...), f show<T: Display>(...)
+      optional(field('typeParameters', alias($._boundedTypeParameters, $.typeParameters))),
       $.parameterList,
       optional(field('returnType', $.typeAnnotation)),
       $._functionBody,
@@ -281,7 +283,20 @@ module.exports = grammar({
     // Option<Pair<number, string>>. Only in type positions, never in expressions.
     typeArguments: $ => seq('<', $._type, repeat(seq(',', $._type)), '>'),
     // struct Pair<A, B> { ... }
-    typeParameters: $ => seq('<', $.identifier, repeat(seq(',', $.identifier)), '>'),
+    typeParameters: $ => seq('<', $.typeParameter, repeat(seq(',', $.typeParameter)), '>'),
+    typeParameter: $ => field('name', $.identifier),
+    // A function's type parameters may each have a bound, a trait name:
+    // `<T: Display, U>`. A struct's or enum's may not.
+    _boundedTypeParameters: $ => seq(
+      '<',
+      alias($._boundedTypeParameter, $.typeParameter),
+      repeat(seq(',', alias($._boundedTypeParameter, $.typeParameter))),
+      '>',
+    ),
+    _boundedTypeParameter: $ => seq(
+      field('name', $.identifier),
+      optional(seq(':', field('bound', $.identifier))),
+    ),
     // [number]
     arrayType: $ => seq('[', $._type, ']'),
     // { x: number, y: number }

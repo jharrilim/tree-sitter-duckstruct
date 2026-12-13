@@ -43,8 +43,11 @@
 (unionType
   "|" @operator)
 
-(typeParameters
-  (identifier) @type)
+(typeParameter
+  name: (identifier) @type)
+
+(typeParameter
+  bound: (identifier) @type)
 
 (typeParameters
   ["<" ">"] @punctuation.bracket)
