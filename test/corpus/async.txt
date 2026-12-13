@@ -182,3 +182,101 @@ Await and sync combined with && and !
                       (expression
                         (identifier)))))
                 (identifier)))))))))
+
+================================================================================
+Postfix await in a chain
+================================================================================
+
+let t = read(p).await.trim()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (functionCall
+          (expression
+            (fieldAccess
+              (expression
+                (awaitExpression
+                  (expression
+                    (functionCall
+                      (expression
+                        (identifier))
+                      (argumentList
+                        (expression
+                          (identifier)))))))
+              (identifier)))
+          (argumentList))))))
+
+================================================================================
+Postfix await chained twice
+================================================================================
+
+a.b().await.await.length()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (awaitExpression
+                (expression
+                  (awaitExpression
+                    (expression
+                      (functionCall
+                        (expression
+                          (fieldAccess
+                            (expression
+                              (identifier))
+                            (identifier)))
+                        (argumentList)))))))
+            (identifier)))
+        (argumentList)))))
+
+================================================================================
+Postfix await binds tighter than binary operators
+================================================================================
+
+x.await + 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (awaitExpression
+            (expression
+              (identifier))))
+        (expression
+          (number))))))
+
+================================================================================
+Prefix and postfix await together
+================================================================================
+
+await load(p).await
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (awaitExpression
+        (expression
+          (awaitExpression
+            (expression
+              (functionCall
+                (expression
+                  (identifier))
+                (argumentList
+                  (expression
+                    (identifier)))))))))))

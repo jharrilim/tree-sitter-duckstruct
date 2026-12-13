@@ -436,8 +436,12 @@ module.exports = grammar({
     )),
 
     // await read(p).trim(). Binds like unary `!`: calls and field access bind
-    // tighter, binary operators looser.
-    awaitExpression: $ => prec(PREC.unary, seq('await', $.expression)),
+    // tighter, binary operators looser. The postfix form, read(p).await, binds
+    // like field access, so it chains: read(p).await.trim().
+    awaitExpression: $ => choice(
+      prec(PREC.unary, seq('await', $.expression)),
+      prec(PREC.field, seq($.expression, '.', 'await')),
+    ),
     // sync load(p)
     syncExpression: $ => prec(PREC.unary, seq('sync', $.expression)),
 
