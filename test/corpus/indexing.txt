@@ -1,0 +1,218 @@
+================================================================================
+Remainder groups like multiplication
+================================================================================
+
+1 + 10 % 4 * 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (number))
+        (expression
+          (binaryExpression
+            (expression
+              (binaryExpression
+                (expression
+                  (number))
+                (expression
+                  (number))))
+            (expression
+              (number))))))))
+
+================================================================================
+Index expressions
+================================================================================
+
+let a = xs[0]
+let b = g(x)[1][2]
+let c = [1, 2][0]
+let d = p.items[i % 2]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (indexExpression
+          (expression
+            (identifier))
+          (expression
+            (number))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (indexExpression
+          (expression
+            (indexExpression
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (identifier)))))
+              (expression
+                (number))))
+          (expression
+            (number))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (indexExpression
+          (expression
+            (arrayLiteral
+              (expression
+                (number))
+              (expression
+                (number))))
+          (expression
+            (number))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (indexExpression
+          (expression
+            (fieldAccess
+              (expression
+                (identifier))
+              (identifier)))
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (number)))))))))
+
+================================================================================
+Index chained with field access
+================================================================================
+
+xs[i + 1][0].name
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (fieldAccess
+        (expression
+          (indexExpression
+            (expression
+              (indexExpression
+                (expression
+                  (identifier))
+                (expression
+                  (binaryExpression
+                    (expression
+                      (identifier))
+                    (expression
+                      (number))))))
+            (expression
+              (number))))
+        (identifier)))))
+
+================================================================================
+Index after a call
+================================================================================
+
+get(x)[1]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (indexExpression
+        (expression
+          (functionCall
+            (expression
+              (identifier))
+            (argumentList
+              (expression
+                (identifier)))))
+        (expression
+          (number))))))
+
+================================================================================
+Struct literal in an index in an if header
+================================================================================
+
+if xs[P { x: 1 }.x] > 0 { 1 } else { 2 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (binaryExpression
+            (expression
+              (indexExpression
+                (expression
+                  (identifier))
+                (expression
+                  (fieldAccess
+                    (expression
+                      (structLiteral
+                        (namedType
+                          (identifier))
+                        (objectLiteralEntry
+                          (identifier)
+                          (expression
+                            (number)))))
+                    (identifier)))))
+            (expression
+              (number))))
+        (expression
+          (block
+            (statement
+              (expression
+                (number)))))
+        (expression
+          (block
+            (statement
+              (expression
+                (number)))))))))
+
+================================================================================
+Index with unary and comparison operators
+================================================================================
+
+!xs[0] && -ys[1] < 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (unaryExpression
+            (expression
+              (indexExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number))))))
+        (expression
+          (binaryExpression
+            (expression
+              (unaryExpression
+                (expression
+                  (indexExpression
+                    (expression
+                      (identifier))
+                    (expression
+                      (number))))))
+            (expression
+              (number))))))))

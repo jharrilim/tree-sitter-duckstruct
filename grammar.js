@@ -404,6 +404,7 @@ module.exports = grammar({
       $.objectLiteral,
       $.structLiteral,
       $.fieldAccess,
+      $.indexExpression,
       $.functionCall,
       $.binaryExpression,
       $.isExpression,
@@ -471,6 +472,17 @@ module.exports = grammar({
       field('field', $.identifier),
     )),
 
+    // xs[i]: binds like field access, so it chains: xs[i + 1][0].name. The compiler
+    // reads a `[` as an index only on the same line as what comes before it; the
+    // grammar can't see line ends, so a `[` starting the next line is read as an
+    // index here.
+    indexExpression: $ => prec(PREC.field, seq(
+      field('value', $.expression),
+      '[',
+      field('index', $.expression),
+      ']',
+    )),
+
     functionCall: $ => prec(PREC.call, seq(
       field('function', $.expression),
       $.argumentList,
@@ -496,6 +508,7 @@ module.exports = grammar({
         ['-', PREC.additive],
         ['*', PREC.multiplicative],
         ['/', PREC.multiplicative],
+        ['%', PREC.multiplicative],
       ].map(([operator, precedence]) => prec.left(precedence, seq(
         field('left', $.expression),
         field('operator', operator),
