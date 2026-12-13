@@ -1,0 +1,236 @@
+================================================================================
+Range binds looser than subtraction
+================================================================================
+
+0..n - 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (number))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (number))))))))
+
+================================================================================
+Inclusive range binds tighter than equality
+================================================================================
+
+1..=n == xs
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (binaryExpression
+            (expression
+              (number))
+            (expression
+              (identifier))))
+        (expression
+          (identifier))))))
+
+================================================================================
+Chained ranges group left to right
+================================================================================
+
+0..3..5
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (binaryExpression
+            (expression
+              (number))
+            (expression
+              (number))))
+        (expression
+          (number))))))
+
+================================================================================
+Ranges with decimal numbers
+================================================================================
+
+1.5..2.5
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (number))
+        (expression
+          (number))))))
+
+================================================================================
+Range in a for header
+================================================================================
+
+for i in 0..xs.length() { print(i) }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (binaryExpression
+            (expression
+              (number))
+            (expression
+              (functionCall
+                (expression
+                  (fieldAccess
+                    (expression
+                      (identifier))
+                    (identifier)))
+                (argumentList)))))
+        (expression
+          (block
+            (statement
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (identifier))))))))))))
+
+================================================================================
+Inclusive range in a for header with a where condition
+================================================================================
+
+for i in 1..=n where i % 2 == 0 { print(i) }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (binaryExpression
+            (expression
+              (number))
+            (expression
+              (identifier))))
+        (expression
+          (binaryExpression
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number))))
+            (expression
+              (number))))
+        (expression
+          (block
+            (statement
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (identifier))))))))))))
+
+================================================================================
+Range in parentheses, indexed
+================================================================================
+
+(0..3)[1]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (indexExpression
+        (expression
+          (parenthesizedExpression
+            (expression
+              (binaryExpression
+                (expression
+                  (number))
+                (expression
+                  (number))))))
+        (expression
+          (number))))))
+
+================================================================================
+Range in parentheses with a method call
+================================================================================
+
+(1..10).find(f(x) = x > 2)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (parenthesizedExpression
+                (expression
+                  (binaryExpression
+                    (expression
+                      (number))
+                    (expression
+                      (number))))))
+            (identifier)))
+        (argumentList
+          (expression
+            (lambda
+              (parameterList
+                (parameter
+                  (identifier)))
+              (expression
+                (binaryExpression
+                  (expression
+                    (identifier))
+                  (expression
+                    (number)))))))))))
+
+================================================================================
+Rest patterns stay their own token
+================================================================================
+
+let [a, ...rest] = 0..3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (arrayPattern
+        (identifier)
+        (restPattern
+          (identifier)))
+      (expression
+        (binaryExpression
+          (expression
+            (number))
+          (expression
+            (number)))))))

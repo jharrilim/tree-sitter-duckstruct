@@ -13,11 +13,12 @@ const PREC = {
   and: 2,
   equality: 3,
   comparison: 4,
-  additive: 5,
-  multiplicative: 6,
-  unary: 7,
-  call: 8,
-  field: 9,
+  range: 5,
+  additive: 6,
+  multiplicative: 7,
+  unary: 8,
+  call: 9,
+  field: 10,
 };
 
 /** One or more `rule`s separated by commas, with an optional trailing comma. */
@@ -504,6 +505,9 @@ module.exports = grammar({
         ['<=', PREC.comparison],
         ['>', PREC.comparison],
         ['>=', PREC.comparison],
+        // 0..n, 1..=n: between comparisons and `+`, so `0..n - 1` is `0..(n - 1)`.
+        ['..', PREC.range],
+        ['..=', PREC.range],
         ['+', PREC.additive],
         ['-', PREC.additive],
         ['*', PREC.multiplicative],
