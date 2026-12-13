@@ -55,6 +55,8 @@ module.exports = grammar({
     [$.expression, $._typeName],
     [$.pathExpression, $._typeName],
     [$.expression, $._blockExpression],
+    // `break` then an expression: its value, or the next statement. See breakExpression.
+    [$.breakExpression],
     // `[a b]` and `{ k: a b }`: names, or the typed pattern `a b`. See typedPattern.
     [$.arrayPattern, $._typeName],
     [$._pattern, $._typeName],
@@ -366,6 +368,7 @@ module.exports = grammar({
       $.awaitExpression,
       $.syncExpression,
       $.tryExpression,
+      $.breakExpression,
       $.conditionalExpression,
       $.forExpression,
       $.matchExpression,
@@ -482,6 +485,22 @@ module.exports = grammar({
 
     // sync load(p)
     syncExpression: $ => prec(PREC.unary, seq('sync', $.expression)),
+
+    // break, or break value: leaves the innermost loop, giving the loop that value.
+    // The value takes a whole expression: `break acc + x`.
+    //
+    // Statements need no separator and the grammar can't see line ends, so after
+    // `break` the next expression could be its value or the next statement. Both
+    // readings are kept (a declared conflict) and the one with a value scores
+    // higher. Where a value can't follow, the other reading survives: in
+    // `for x in xs where break { x }` the block is the loop's body. Two differences
+    // from the compiler, which sees line ends and never takes a block as the value:
+    // `break` at a line's end takes the next line as its value when that line is
+    // an expression, and `break { x }` in a block takes the block as its value.
+    breakExpression: $ => choice(
+      prec(PREC.body, 'break'),
+      prec.dynamic(1, prec(PREC.body, seq('break', field('value', $.expression)))),
+    ),
 
     // if cond then-expr [else else-expr]
     conditionalExpression: $ => choice(

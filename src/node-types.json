@@ -269,6 +269,22 @@
     "fields": {}
   },
   {
+    "type": "breakExpression",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "conditionalExpression",
     "named": true,
     "fields": {
@@ -396,6 +412,10 @@
         },
         {
           "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "breakExpression",
           "named": true
         },
         {
@@ -1947,6 +1967,10 @@
   },
   {
     "type": "await",
+    "named": false
+  },
+  {
+    "type": "break",
     "named": false
   },
   {

@@ -227,5 +227,6 @@
   "for"
   "in"
   "where"
+  "break"
   "match"
 ] @keyword.control

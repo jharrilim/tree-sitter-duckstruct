@@ -1,0 +1,230 @@
+================================================================================
+Break with a binary expression as its value
+================================================================================
+
+let a = for x in xs |0| |acc, i| if x > 9 { break acc + x } else { acc + 1 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (forExpression
+          (identifier)
+          (expression
+            (identifier))
+          (expression
+            (number))
+          (foldParameters
+            (identifier)
+            (identifier))
+          (expression
+            (conditionalExpression
+              (expression
+                (binaryExpression
+                  (expression
+                    (identifier))
+                  (expression
+                    (number))))
+              (expression
+                (block
+                  (statement
+                    (expression
+                      (breakExpression
+                        (expression
+                          (binaryExpression
+                            (expression
+                              (identifier))
+                            (expression
+                              (identifier)))))))))
+              (expression
+                (block
+                  (statement
+                    (expression
+                      (binaryExpression
+                        (expression
+                          (identifier))
+                        (expression
+                          (number))))))))))))))
+
+================================================================================
+Break with a struct literal as its value
+================================================================================
+
+let b = for x in xs |Option::None| |acc, i| if x > 9 { break Option::Some { value: x } } else { acc }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (forExpression
+          (identifier)
+          (expression
+            (identifier))
+          (expression
+            (pathExpression
+              (identifier)
+              (identifier)))
+          (foldParameters
+            (identifier)
+            (identifier))
+          (expression
+            (conditionalExpression
+              (expression
+                (binaryExpression
+                  (expression
+                    (identifier))
+                  (expression
+                    (number))))
+              (expression
+                (block
+                  (statement
+                    (expression
+                      (breakExpression
+                        (expression
+                          (structLiteral
+                            (namedType
+                              (identifier)
+                              (identifier))
+                            (objectLiteralEntry
+                              (identifier)
+                              (expression
+                                (identifier))))))))))
+              (expression
+                (block
+                  (statement
+                    (expression
+                      (identifier))))))))))))
+
+================================================================================
+Break with an object literal as its value
+================================================================================
+
+let c = for x in xs { break { found: x } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (forExpression
+          (identifier)
+          (expression
+            (identifier))
+          (expression
+            (block
+              (statement
+                (expression
+                  (breakExpression
+                    (expression
+                      (objectLiteral
+                        (objectLiteralEntry
+                          (identifier)
+                          (expression
+                            (identifier)))))))))))))))
+
+================================================================================
+Break with shorthand object fields as its value
+================================================================================
+
+let e = for x in xs { break { x, y } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (forExpression
+          (identifier)
+          (expression
+            (identifier))
+          (expression
+            (block
+              (statement
+                (expression
+                  (breakExpression
+                    (expression
+                      (objectLiteral
+                        (shorthandField
+                          (identifier))
+                        (shorthandField
+                          (identifier))))))))))))))
+
+================================================================================
+Break as a where condition, before the loop's body
+================================================================================
+
+let d = for x in xs where break { x }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (forExpression
+          (identifier)
+          (expression
+            (identifier))
+          (expression
+            (breakExpression))
+          (expression
+            (block
+              (statement
+                (expression
+                  (identifier))))))))))
+
+================================================================================
+Bare break on its own line
+================================================================================
+
+for x in xs {
+  if x > 9 {
+    break
+  }
+  print(x)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (conditionalExpression
+                  (expression
+                    (binaryExpression
+                      (expression
+                        (identifier))
+                      (expression
+                        (number))))
+                  (expression
+                    (block
+                      (statement
+                        (expression
+                          (breakExpression))))))))
+            (statement
+              (expression
+                (functionCall
+                  (expression
+                    (identifier))
+                  (argumentList
+                    (expression
+                      (identifier))))))))))))
