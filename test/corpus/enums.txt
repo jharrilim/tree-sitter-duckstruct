@@ -1,0 +1,183 @@
+================================================================================
+Enum with struct and plain variants, no commas
+================================================================================
+
+pub enum FileError {
+  NotFound { path: string },
+  Denied
+  TooBig { size: number }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (enumDeclaration
+      (visibility)
+      (identifier)
+      (enumVariant
+        (identifier)
+        (structField
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)))))
+      (enumVariant
+        (identifier))
+      (enumVariant
+        (identifier)
+        (structField
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier))))))))
+
+================================================================================
+Enum with plain variants and a trailing comma
+================================================================================
+
+enum Color { Red, Green, Blue, }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (enumDeclaration
+      (identifier)
+      (enumVariant
+        (identifier))
+      (enumVariant
+        (identifier))
+      (enumVariant
+        (identifier)))))
+
+================================================================================
+Empty enum and a variant with empty fields
+================================================================================
+
+enum Never { }
+enum E { A { } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (enumDeclaration
+      (identifier)))
+  (statement
+    (enumDeclaration
+      (identifier)
+      (enumVariant
+        (identifier)))))
+
+================================================================================
+Enum variant fields without commas
+================================================================================
+
+enum Shape { Rect { w: number h: number } }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (enumDeclaration
+      (identifier)
+      (enumVariant
+        (identifier)
+        (structField
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier))))
+        (structField
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier))))))))
+
+================================================================================
+Enum variants as struct literals and values
+================================================================================
+
+let e = FileError::NotFound { path }
+let d = FileError::Denied
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (structLiteral
+          (namedType
+            (identifier)
+            (identifier))
+          (shorthandField
+            (identifier))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (pathExpression
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Enum variants in match cases
+================================================================================
+
+match e {
+  FileError::NotFound { path } => path,
+  FileError::Denied => "denied",
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)
+              (identifier))
+            (objectPattern
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)
+              (identifier)))
+          (expression
+            (string)))))))
+
+================================================================================
+Enum as a type
+================================================================================
+
+f g(e: FileError) = e is FileError
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)))))
+      (expression
+        (isExpression
+          (expression
+            (identifier))
+          (namedType
+            (identifier)))))))

@@ -73,6 +73,7 @@ module.exports = grammar({
       choice(
         $.useDeclaration,
         $.structDeclaration,
+        $.enumDeclaration,
         $.traitDeclaration,
         $.implDeclaration,
         prec(1, $.functionDeclaration),
@@ -111,6 +112,21 @@ module.exports = grammar({
     structField: $ => seq(
       field('name', $.identifier),
       field('type', $.typeAnnotation),
+    ),
+
+    // enum FileError { NotFound { path: string }, Denied, TooBig { size: number } }
+    enumDeclaration: $ => seq(
+      optional($.visibility),
+      'enum',
+      field('name', $.identifier),
+      '{',
+      looseList($.enumVariant),
+      '}',
+    ),
+    // A name, optionally with struct-style fields: `NotFound { path: string }`.
+    enumVariant: $ => seq(
+      field('name', $.identifier),
+      optional(seq('{', looseList($.structField), '}')),
     ),
 
     // trait Area { f area(shape): number; }

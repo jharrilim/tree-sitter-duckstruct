@@ -46,6 +46,12 @@
 (structDeclaration
   name: (identifier) @type)
 
+(enumDeclaration
+  name: (identifier) @type)
+
+(enumVariant
+  name: (identifier) @type)
+
 (traitDeclaration
   name: (identifier) @type)
 
@@ -174,6 +180,7 @@
   "f"
   "let"
   "struct"
+  "enum"
   "trait"
   "impl"
   "use"
