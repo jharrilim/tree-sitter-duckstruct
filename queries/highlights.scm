@@ -38,7 +38,7 @@
 
 ((namedType
   (identifier) @type.builtin)
-  (#match? @type.builtin "^(number|string|boolean|array|object|Result|Option|Error)$"))
+  (#match? @type.builtin "^(number|string|boolean|bytes|array|object|Result|Option|Error)$"))
 
 ; The built-in Error trait, as a bound or in an impl.
 ((typeParameter
@@ -160,6 +160,8 @@
 (comment) @comment
 
 (string) @string
+
+(byteString) @string
 
 ; The expression in `${ ... }` keeps its own highlighting.
 (interpolation

@@ -305,6 +305,11 @@
     }
   },
   {
+    "type": "byteString",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "conditionalExpression",
     "named": true,
     "fields": {
@@ -436,6 +441,10 @@
         },
         {
           "type": "breakExpression",
+          "named": true
+        },
+        {
+          "type": "byteString",
           "named": true
         },
         {
@@ -1037,6 +1046,10 @@
           "named": true
         },
         {
+          "type": "byteString",
+          "named": true
+        },
+        {
           "type": "number",
           "named": true
         },
@@ -1138,6 +1151,10 @@
       "types": [
         {
           "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "byteString",
           "named": true
         },
         {
@@ -2237,6 +2254,10 @@
   },
   {
     "type": "await",
+    "named": false
+  },
+  {
+    "type": "b\"",
     "named": false
   },
   {

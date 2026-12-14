@@ -68,6 +68,42 @@
         }
       }
     },
+    "byteString": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "b\""
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_stringText"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_stringEscape"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_stringDollar"
+              }
+            ]
+          }
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "\""
+          }
+        }
+      ]
+    },
     "_stringDollar": {
       "type": "IMMEDIATE_TOKEN",
       "content": {
@@ -1490,6 +1526,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "byteString"
+        },
+        {
+          "type": "SYMBOL",
           "name": "boolean"
         }
       ]
@@ -1979,6 +2019,10 @@
         {
           "type": "SYMBOL",
           "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "byteString"
         },
         {
           "type": "SYMBOL",
@@ -3803,6 +3847,10 @@
         {
           "type": "SYMBOL",
           "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "byteString"
         },
         {
           "type": "SYMBOL",

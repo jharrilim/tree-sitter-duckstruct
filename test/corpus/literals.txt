@@ -176,3 +176,31 @@ print("say \"hi\"\n" + "back\\slash")
                 (string))
               (expression
                 (string)))))))))
+
+================================================================================
+Byte literals
+================================================================================
+
+b"GET /\r\n"
+b"\x89PNG$"
+b""
+b "x"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (byteString)))
+  (statement
+    (expression
+      (byteString)))
+  (statement
+    (expression
+      (byteString)))
+  (statement
+    (expression
+      (identifier)))
+  (statement
+    (expression
+      (string))))

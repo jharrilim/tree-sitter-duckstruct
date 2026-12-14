@@ -91,6 +91,19 @@ module.exports = grammar({
       token.immediate('"'),
     ),
     _stringEscape: $ => token.immediate(prec(1, /\\(.|\n)/)),
+    // b"GET /\r\n", b"\x89PNG": bytes, written as a string with a `b` right
+    // before it. `b "x"`, with a space, is a name and then a string. A byte
+    // literal has no `${ ... }`, so its `$` is text (`${` is the compiler's
+    // error to report).
+    byteString: $ => seq(
+      'b"',
+      repeat(choice(
+        $._stringText,
+        $._stringEscape,
+        $._stringDollar,
+      )),
+      token.immediate('"'),
+    ),
     // A `$` alone; `${` is the longer match where a `{` follows.
     _stringDollar: $ => token.immediate('$'),
     interpolation: $ => seq(
@@ -343,11 +356,12 @@ module.exports = grammar({
       repeat1(seq('|', $._typeAtom)),
     )),
 
-    // 0, -1, "circle", true: the value there must equal it.
+    // 0, -1, "circle", b"GIF", true: the value there must equal it.
     literalPattern: $ => choice(
       $.number,
       seq('-', $.number),
       $.string,
+      $.byteString,
       $.boolean,
     ),
     // ...rest, or a bare ... that skips elements. As in the compiler, a name
@@ -422,6 +436,7 @@ module.exports = grammar({
       $.pathExpression,
       $.number,
       $.string,
+      $.byteString,
       $.boolean,
       $.block,
       $.parenthesizedExpression,
@@ -650,6 +665,7 @@ module.exports = grammar({
       $.number,
       seq('-', $.number),
       $.string,
+      $.byteString,
       $.boolean,
     ),
     // number n where n > 0 => ...
