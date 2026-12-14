@@ -193,10 +193,10 @@ f kind(v) = match v { Named n => n.name(), _ => "other" }
               (string))))))))
 
 ================================================================================
-Match on array, shape and qualified types
+Match on shape and qualified types
 ================================================================================
 
-match v { [number] xs => xs, { x: number } p => p.x, shapes::Point => 0 }
+match v { { x: number } p => p.x, shapes::Point => 0 }
 
 --------------------------------------------------------------------------------
 
@@ -206,14 +206,6 @@ match v { [number] xs => xs, { x: number } p => p.x, shapes::Point => 0 }
       (matchExpression
         (expression
           (identifier))
-        (matchCase
-          (matchPattern
-            (arrayType
-              (namedType
-                (identifier)))
-            (identifier))
-          (expression
-            (identifier)))
         (matchCase
           (matchPattern
             (shapeType
@@ -742,3 +734,237 @@ match xs { array [first, ..., last] => first, _ => 0 }
               (identifier)))
           (expression
             (number)))))))
+
+================================================================================
+Array patterns as match cases
+================================================================================
+
+match xs { [] => 0, [first, ...rest] where first > 0 => first, [[a], b] => a, number n => n }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (arrayPattern))
+          (expression
+            (number)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (identifier)
+              (restPattern
+                (identifier))))
+          (matchGuard
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number)))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (arrayPattern
+                (identifier))
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (identifier))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Array match cases with literals
+================================================================================
+
+match p { [0, 0] => "origin", [-1, ...rest] => rest, [name, true] => name, [_, _] => 1 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (literalPattern
+                (number))
+              (literalPattern
+                (number))))
+          (expression
+            (string)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (literalPattern
+                (number))
+              (restPattern
+                (identifier))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (identifier)
+              (literalPattern
+                (boolean))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (identifier)
+              (identifier)))
+          (expression
+            (number)))))))
+
+================================================================================
+Array match cases with rest anywhere
+================================================================================
+
+match xs { [x, ...] => x, [..., l] => l, [a, ...inner, z] => a, [a, b, ...rest] => b }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (identifier)
+              (restPattern)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (restPattern)
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (identifier)
+              (restPattern
+                (identifier))
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (identifier)
+              (identifier)
+              (restPattern
+                (identifier))))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Array match cases holding typed and object patterns
+================================================================================
+
+match ss { [Shape::Circle { r }, ...] => r, [Shape::Square s, ...] => s, [{ x, y: [a, ...] }] => a }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (typedPattern
+                (namedType
+                  (identifier)
+                  (identifier))
+                (objectPattern
+                  (identifier)))
+              (restPattern)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (typedPattern
+                (namedType
+                  (identifier)
+                  (identifier))
+                (identifier))
+              (restPattern)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (objectPattern
+                (identifier)
+                (patternField
+                  (identifier)
+                  (arrayPattern
+                    (identifier)
+                    (restPattern))))))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Array patterns inside a match case's object pattern, and an array type in a union
+================================================================================
+
+match v { Point { at: [0, y] } => y, number | [number] n => n }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (arrayPattern
+                  (literalPattern
+                    (number))
+                  (identifier)))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (unionType
+              (namedType
+                (identifier))
+              (arrayType
+                (namedType
+                  (identifier))))
+            (identifier))
+          (expression
+            (identifier)))))))

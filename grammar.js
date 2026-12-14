@@ -672,13 +672,34 @@ module.exports = grammar({
     matchGuard: $ => seq('where', $.expression),
     // A type, then optionally a name for the value (`Named n`) or a destructuring
     // pattern as in `let` (`Point { x, y: h }`, `array [a, _]`). `_` matches anything.
-    matchPattern: $ => seq(
-      field('type', $._type),
-      optional(choice(
-        field('name', $.identifier),
-        field('pattern', choice($.objectPattern, $.arrayPattern)),
-      )),
+    // Or an array pattern alone, which only an array matches: `[first, ...rest]`,
+    // `[0, 0]`, `[Shape::Circle { r }, ...]`.
+    matchPattern: $ => choice(
+      seq(
+        field('type', $._caseType),
+        optional(choice(
+          field('name', $.identifier),
+          field('pattern', choice($.objectPattern, $.arrayPattern)),
+        )),
+      ),
+      field('pattern', $.arrayPattern),
     ),
+    // As in the compiler, a case that starts with `[` is an array pattern, so its
+    // type can't be an array type: `[number] xs =>` doesn't parse.
+    _caseType: $ => choice(
+      $._caseTypeAtom,
+      alias($._caseUnionType, $.unionType),
+    ),
+    _caseTypeAtom: $ => choice(
+      $.namedType,
+      $.shapeType,
+      $.functionType,
+      $.parenthesizedType,
+    ),
+    _caseUnionType: $ => prec.right(1, seq(
+      $._caseTypeAtom,
+      repeat1(seq('|', $._typeAtom)),
+    )),
 
     // |acc, i|
     foldParameters: $ => seq('|', $.identifier, ',', $.identifier, '|'),
