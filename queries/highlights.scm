@@ -235,6 +235,7 @@
   "if"
   "else"
   "for"
+  "while"
   "in"
   "where"
   "break"

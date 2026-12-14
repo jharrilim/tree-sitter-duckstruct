@@ -440,6 +440,7 @@ module.exports = grammar({
       $.breakExpression,
       $.conditionalExpression,
       $.forExpression,
+      $.whileExpression,
       $.matchExpression,
       $.lambda,
       $.functionDeclaration,
@@ -613,6 +614,20 @@ module.exports = grammar({
         field('body', body),
       ))),
     ),
+    // while n > 1 |100| |n| n / 2: the state starts as the initial value, and the
+    // body's value becomes the next state while the condition holds. Without a
+    // state, `while cond body` runs the body for what it does.
+    whileExpression: $ => choice(
+      ...withHeaderBody($, body => prec.right(PREC.body, seq(
+        'while',
+        field('condition', $.expression),
+        optional(seq(
+          '|', field('initial', $.expression), '|',
+          optional(field('state', $.stateParameter)),
+        )),
+        field('body', body),
+      ))),
+    ),
     // A block as an expression: the same tree as `expression` holding a block.
     _blockExpression: $ => $.block,
     // match v { number | boolean n => n, Point => 1, _ => { 2 }, }
@@ -651,5 +666,7 @@ module.exports = grammar({
 
     // |acc, i|
     foldParameters: $ => seq('|', $.identifier, ',', $.identifier, '|'),
+    // A while loop's state, |n|.
+    stateParameter: $ => seq('|', $.identifier, '|'),
   }
 });
