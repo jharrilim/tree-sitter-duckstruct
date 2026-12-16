@@ -1633,6 +1633,10 @@
         {
           "type": "statement",
           "named": true
+        },
+        {
+          "type": "testStatement",
+          "named": true
         }
       ]
     }
@@ -1837,6 +1841,42 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "testStatement",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
+      "call": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -2469,6 +2509,10 @@
   },
   {
     "type": "sync",
+    "named": false
+  },
+  {
+    "type": "test",
     "named": false
   },
   {

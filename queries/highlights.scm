@@ -243,6 +243,7 @@
   "for"
   "while"
   "with let"
+  "test"
   "in"
   "where"
   "break"

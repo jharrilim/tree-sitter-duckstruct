@@ -45,9 +45,9 @@ module.exports = grammar({
 
   extras: $ => [/\s/, $.comment],
 
-  // In src/scanner.c: comments, since `/* */` nests, and a string's text, so that
+  // In src/scanner.c: `test`, where it starts a test; comments, since `/* */` nests, and a string's text, so that
   // `/*` in a string stays text.
-  externals: $ => [$.comment, $._stringText, $._errorSentinel],
+  externals: $ => [$.comment, $._stringText, $._test, $._errorSentinel],
 
   word: $ => $.identifier,
 
@@ -69,7 +69,7 @@ module.exports = grammar({
   ],
 
   rules: {
-    source_file: $ => repeat($.statement),
+    source_file: $ => repeat(choice($.statement, $.testStatement)),
 
     identifier: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
     // A fraction needs digits on both sides of the `.`, so `1.foo()` is a
@@ -125,6 +125,18 @@ module.exports = grammar({
         $.letElseStatement,
         $.guardStatement,
         $.expression,
+      ),
+      optional(';'),
+    ),
+
+    // test "halves a number" { ... }, test describe("half", f(it) { ... })
+    // `test` is a name but at a file's top level, before a string or a call on the same line,
+    // as in the compiler: src/scanner.c looks ahead to tell.
+    testStatement: $ => seq(
+      alias($._test, 'test'),
+      choice(
+        prec(1, seq(field('name', $.string), field('body', $.block))),
+        field('call', $.expression),
       ),
       optional(';'),
     ),

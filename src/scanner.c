@@ -1,16 +1,19 @@
-// External scanner for duckstruct: comments and the text of strings.
+// External scanner for duckstruct: comments, the text of strings, and the `test` that starts
+// a test.
 //
 // Block comments nest (`/* a /* b */ c */` is one comment), which a regular
 // expression can't count, so comments are scanned here. A string's text is
 // scanned here too: comments are extras, valid between any two tokens, so only
 // knowing that string text is expected tells `"a /* b"` (text) apart from a
-// comment. The scanner keeps no state.
+// comment. And whether `test` starts a test or is a name depends on what's after it on the
+// line, which is looked at here but not taken. The scanner keeps no state.
 
 #include "tree_sitter/parser.h"
 
 enum TokenType {
   COMMENT,
   STRING_TEXT,
+  TEST,
   // Never produced. Valid only during error recovery, when every token is.
   ERROR_SENTINEL,
 };
@@ -42,9 +45,28 @@ static bool scan_string_text(TSLexer *lexer) {
   return any;
 }
 
+static bool is_name_char(int32_t c) {
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+// `test`, with a string or a name that's called after it on the same line.
+static bool scan_test(TSLexer *lexer) {
+  for (const char *c = "test"; *c; c++) {
+    if (lexer->lookahead != *c) return false;
+    advance(lexer);
+  }
+  if (lexer->lookahead != ' ' && lexer->lookahead != '\t') return false;
+  lexer->mark_end(lexer);
+  lexer->result_symbol = TEST;
+  while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
+  if (lexer->lookahead == '"') return true;
+  if (!is_name_char(lexer->lookahead)) return false;
+  while (is_name_char(lexer->lookahead) || lexer->lookahead == ':') advance(lexer);
+  return lexer->lookahead == '(';
+}
+
 // `// to the end of the line` or `/* ... */`, counting the `/* */`s inside.
 static bool scan_comment(TSLexer *lexer) {
-  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
   if (lexer->lookahead != '/') return false;
   advance(lexer);
 
@@ -86,14 +108,16 @@ static bool scan_comment(TSLexer *lexer) {
 bool tree_sitter_duckstruct_external_scanner_scan(void *payload, TSLexer *lexer,
                                                   const bool *valid_symbols) {
   if (valid_symbols[ERROR_SENTINEL]) {
+    while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
     return valid_symbols[COMMENT] && scan_comment(lexer);
   }
   if (valid_symbols[STRING_TEXT]) {
     // In a string, nothing is a comment.
     return scan_string_text(lexer);
   }
-  if (valid_symbols[COMMENT]) {
-    return scan_comment(lexer);
+  while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
+  if (valid_symbols[TEST] && lexer->lookahead == 't') {
+    return scan_test(lexer);
   }
-  return false;
+  return valid_symbols[COMMENT] && scan_comment(lexer);
 }

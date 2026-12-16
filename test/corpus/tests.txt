@@ -1,0 +1,155 @@
+================================================================================
+A test
+================================================================================
+
+test "halves ${n}" {
+  assert(half(4) == 2)
+}
+test "empty" {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (testStatement
+    (string
+      (interpolation
+        (expression
+          (identifier))))
+    (block
+      (statement
+        (expression
+          (functionCall
+            (expression
+              (identifier))
+            (argumentList
+              (expression
+                (binaryExpression
+                  (expression
+                    (functionCall
+                      (expression
+                        (identifier))
+                      (argumentList
+                        (expression
+                          (number)))))
+                  (expression
+                    (number))))))))))
+  (testStatement
+    (string)
+    (block)))
+
+================================================================================
+Tests of a library
+================================================================================
+
+test describe("half", f(it) { it("a", f() { 1 }) })
+test spec::run()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (testStatement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (string))
+          (expression
+            (lambda
+              (parameterList
+                (parameter
+                  (identifier)))
+              (block
+                (statement
+                  (expression
+                    (functionCall
+                      (expression
+                        (identifier))
+                      (argumentList
+                        (expression
+                          (string))
+                        (expression
+                          (lambda
+                            (parameterList)
+                            (block
+                              (statement
+                                (expression
+                                  (number)))))))))))))))))
+  (testStatement
+    (expression
+      (functionCall
+        (expression
+          (pathExpression
+            (identifier)
+            (identifier)))
+        (argumentList)))))
+
+================================================================================
+Test as a name
+================================================================================
+
+let test = 1
+test
+"a string"
+test + test.test
+test(1)
+g(test)
+let testing = test
+if test { test }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (expression
+      (identifier)))
+  (statement
+    (expression
+      (string)))
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (identifier))
+        (expression
+          (fieldAccess
+            (expression
+              (identifier))
+            (identifier))))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (number))))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (identifier))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (identifier))))
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))))))
