@@ -1,0 +1,217 @@
+================================================================================
+Map literals
+================================================================================
+
+let ages = ["ana": 31, "bo": 27,]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (mapLiteral
+          (mapEntry
+            (expression
+              (string))
+            (expression
+              (number)))
+          (mapEntry
+            (expression
+              (string))
+            (expression
+              (number))))))))
+
+================================================================================
+An empty map, and an empty array
+================================================================================
+
+let m = [:]
+let xs = []
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (mapLiteral))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (arrayLiteral)))))
+
+================================================================================
+Map keys and values that are expressions
+================================================================================
+
+[Suit::Clubs: 1 + 2, Point { x: 1 }: [2: [3]], name: { a: 1 }]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (mapLiteral
+        (mapEntry
+          (expression
+            (pathExpression
+              (identifier)
+              (identifier)))
+          (expression
+            (binaryExpression
+              (expression
+                (number))
+              (expression
+                (number)))))
+        (mapEntry
+          (expression
+            (structLiteral
+              (namedType
+                (identifier))
+              (objectLiteralEntry
+                (identifier)
+                (expression
+                  (number)))))
+          (expression
+            (mapLiteral
+              (mapEntry
+                (expression
+                  (number))
+                (expression
+                  (arrayLiteral
+                    (expression
+                      (number))))))))
+        (mapEntry
+          (expression
+            (identifier))
+          (expression
+            (objectLiteral
+              (objectLiteralEntry
+                (identifier)
+                (expression
+                  (number))))))))))
+
+================================================================================
+A map over several lines, without commas
+================================================================================
+
+let m = [
+  1: "a"
+  2: "b"
+]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (mapLiteral
+          (mapEntry
+            (expression
+              (number))
+            (expression
+              (string)))
+          (mapEntry
+            (expression
+              (number))
+            (expression
+              (string))))))))
+
+================================================================================
+A map as a loop's starting value, and reading one
+================================================================================
+
+for w in words |[:]| |acc, i| acc.set(w, acc["the"])
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (mapLiteral))
+        (foldParameters
+          (identifier)
+          (identifier))
+        (expression
+          (functionCall
+            (expression
+              (fieldAccess
+                (expression
+                  (identifier))
+                (identifier)))
+            (argumentList
+              (expression
+                (identifier))
+              (expression
+                (indexExpression
+                  (expression
+                    (identifier))
+                  (expression
+                    (string)))))))))))
+
+================================================================================
+Map types
+================================================================================
+
+let m: Map<string, [number]> = [:]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (namedType
+          (identifier)
+          (typeArguments
+            (namedType
+              (identifier))
+            (arrayType
+              (namedType
+                (identifier))))))
+      (expression
+        (mapLiteral)))))
+
+================================================================================
+Counting in a map, with only the accumulator named
+================================================================================
+
+for w in words |[:]| |acc| acc.set(w, 1)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (mapLiteral))
+        (foldParameters
+          (identifier))
+        (expression
+          (functionCall
+            (expression
+              (fieldAccess
+                (expression
+                  (identifier))
+                (identifier)))
+            (argumentList
+              (expression
+                (identifier))
+              (expression
+                (number)))))))))

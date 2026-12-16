@@ -1,0 +1,54 @@
+================================================================================
+Opaque structs
+================================================================================
+
+opaque struct A { x: number }
+pub opaque struct B { }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (structDeclaration
+      (identifier)
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier))))))
+  (statement
+    (structDeclaration
+      (visibility)
+      (identifier))))
+
+================================================================================
+Opaque as a name
+================================================================================
+
+let opaque = 1
+opaque + 1
+opaque(2)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (identifier))
+        (expression
+          (number)))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (number)))))))

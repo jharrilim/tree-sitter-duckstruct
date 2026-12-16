@@ -1,0 +1,154 @@
+================================================================================
+Struct fields with defaults
+================================================================================
+
+struct Inner { depth: number = limit * 2, names: [string] = [], last: string }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (structDeclaration
+      (identifier)
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier)))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (number)))))
+      (structField
+        (identifier)
+        (typeAnnotation
+          (arrayType
+            (namedType
+              (identifier))))
+        (expression
+          (arrayLiteral)))
+      (structField
+        (identifier)
+        (typeAnnotation
+          (namedType
+            (identifier)))))))
+
+================================================================================
+Parameters with defaults
+================================================================================
+
+f later(s: string, after: string = ".", n = 1): string = s
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier))))
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier)))
+          (expression
+            (string)))
+        (parameter
+          (identifier)
+          (expression
+            (number))))
+      (typeAnnotation
+        (namedType
+          (identifier)))
+      (expression
+        (identifier)))))
+
+================================================================================
+Trait method parameters with defaults
+================================================================================
+
+trait Gets { f get(self, url: string = ""): string; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (traitDeclaration
+      (identifier)
+      (traitMethod
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier))
+          (parameter
+            (identifier)
+            (typeAnnotation
+              (namedType
+                (identifier)))
+            (expression
+              (string))))
+        (typeAnnotation
+          (namedType
+            (identifier)))))))
+
+================================================================================
+Named arguments
+================================================================================
+
+foo(10, z=20, y=f(x) = x)
+bar(a=1)
+baz(a == 1)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (number))
+          (namedArgument
+            (identifier)
+            (expression
+              (number)))
+          (namedArgument
+            (identifier)
+            (expression
+              (lambda
+                (parameterList
+                  (parameter
+                    (identifier)))
+                (expression
+                  (identifier)))))))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (namedArgument
+            (identifier)
+            (expression
+              (number)))))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (binaryExpression
+              (expression
+                (identifier))
+              (expression
+                (number)))))))))

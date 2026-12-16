@@ -10,6 +10,10 @@
         {
           "type": "expression",
           "named": true
+        },
+        {
+          "type": "namedArgument",
+          "named": true
         }
       ]
     }
@@ -484,6 +488,10 @@
           "named": true
         },
         {
+          "type": "mapLiteral",
+          "named": true
+        },
+        {
           "type": "matchExpression",
           "named": true
         },
@@ -525,6 +533,10 @@
         },
         {
           "type": "whileExpression",
+          "named": true
+        },
+        {
+          "type": "withExpression",
           "named": true
         }
       ]
@@ -1061,6 +1073,47 @@
     }
   },
   {
+    "type": "mapEntry",
+    "named": true,
+    "fields": {
+      "key": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "mapLiteral",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "mapEntry",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "matchCase",
     "named": true,
     "fields": {
@@ -1225,6 +1278,32 @@
     }
   },
   {
+    "type": "namedArgument",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "namedType",
     "named": true,
     "fields": {
@@ -1318,6 +1397,16 @@
     "type": "parameter",
     "named": true,
     "fields": {
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      },
       "type": {
         "multiple": false,
         "required": false,
@@ -1673,6 +1762,16 @@
     "type": "structField",
     "named": true,
     "fields": {
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -2129,6 +2228,42 @@
     }
   },
   {
+    "type": "withExpression",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "!",
     "named": false
   },
@@ -2321,6 +2456,10 @@
     "named": true
   },
   {
+    "type": "opaque struct",
+    "named": false
+  },
+  {
     "type": "root",
     "named": true
   },
@@ -2354,6 +2493,10 @@
   },
   {
     "type": "while",
+    "named": false
+  },
+  {
+    "type": "with let",
     "named": false
   },
   {

@@ -1,0 +1,114 @@
+================================================================================
+With let
+================================================================================
+
+with let conn = connect(address).await? { conn.read() }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (withExpression
+        (identifier)
+        (expression
+          (tryExpression
+            (expression
+              (awaitExpression
+                (expression
+                  (functionCall
+                    (expression
+                      (identifier))
+                    (argumentList
+                      (expression
+                        (identifier)))))))))
+        (block
+          (statement
+            (expression
+              (functionCall
+                (expression
+                  (fieldAccess
+                    (expression
+                      (identifier))
+                    (identifier)))
+                (argumentList)))))))))
+
+================================================================================
+With let as a value, whose value is a name
+================================================================================
+
+let n = with let file = opened { file.size }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (withExpression
+          (identifier)
+          (expression
+            (identifier))
+          (block
+            (statement
+              (expression
+                (fieldAccess
+                  (expression
+                    (identifier))
+                  (identifier))))))))))
+
+================================================================================
+With as a name
+================================================================================
+
+let with = 1
+with
+let x = with + with.x
+g(with, with=with)
+let letters = with
+letter
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (number))))
+  (statement
+    (expression
+      (identifier)))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (binaryExpression
+          (expression
+            (identifier))
+          (expression
+            (fieldAccess
+              (expression
+                (identifier))
+              (identifier)))))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (identifier))
+        (argumentList
+          (expression
+            (identifier))
+          (namedArgument
+            (identifier)
+            (expression
+              (identifier)))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (identifier))))
+  (statement
+    (expression
+      (identifier))))

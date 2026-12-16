@@ -146,19 +146,30 @@ module.exports = grammar({
       '::',
     ),
 
-    // struct Point { x: number, y: number }
+    // struct Point { x: number, y: number = 0 }, pub opaque struct Handle { ... }
     structDeclaration: $ => seq(
       optional($.visibility),
-      'struct',
+      choice('struct', alias($._opaqueStruct, 'opaque struct')),
       field('name', $.identifier),
       optional(field('typeParameters', $.typeParameters)),
       '{',
-      looseList($.structField),
+      looseList(alias($._defaultedField, $.structField)),
       '}',
     ),
+    // `opaque` and `with` are names but before a `struct` or a `let` on the same line, as
+    // in the compiler. So each pair is one token, with the space after it, which keeps
+    // `with letter` two names.
+    _opaqueStruct: $ => token(/opaque[ \t]+struct\s/),
+    _withLet: $ => token(/with[ \t]+let\s/),
     structField: $ => seq(
       field('name', $.identifier),
       field('type', $.typeAnnotation),
+    ),
+    // A struct's field may have a default, `size: number = 1`; an enum variant's may not.
+    _defaultedField: $ => seq(
+      field('name', $.identifier),
+      field('type', $.typeAnnotation),
+      optional(seq('=', field('default', $.expression))),
     ),
 
     // enum FileError { NotFound { path: string }, Denied, TooBig { size: number } }
@@ -235,9 +246,11 @@ module.exports = grammar({
       optional(commaSep1($.parameter)),
       ')',
     ),
+    // x, x: number, x: number = 1
     parameter: $ => seq(
       $.identifier,
       optional(field('type', $.typeAnnotation)),
+      optional(seq('=', field('default', $.expression))),
     ),
 
     block: $ => seq(
@@ -441,6 +454,7 @@ module.exports = grammar({
       $.block,
       $.parenthesizedExpression,
       $.arrayLiteral,
+      $.mapLiteral,
       $.objectLiteral,
       $.structLiteral,
       $.fieldAccess,
@@ -456,6 +470,7 @@ module.exports = grammar({
       $.conditionalExpression,
       $.forExpression,
       $.whileExpression,
+      $.withExpression,
       $.matchExpression,
       $.lambda,
       $.functionDeclaration,
@@ -468,6 +483,20 @@ module.exports = grammar({
 
     // Commas between elements are optional, as in the compiler.
     arrayLiteral: $ => seq('[', looseList($.expression), ']'),
+
+    // ["ana": 31, "bo": 27], and [:], which is empty. A key is any expression, so
+    // `[name: 1]` has the variable `name`'s value as its key. As in the compiler, the
+    // first item says which it is: a `:` after it makes it a key, and then every item
+    // is an entry. `[]` is an array.
+    mapLiteral: $ => choice(
+      seq('[', ':', ']'),
+      seq('[', repeat1(seq($.mapEntry, optional(','))), ']'),
+    ),
+    mapEntry: $ => seq(
+      field('key', $.expression),
+      ':',
+      field('value', $.expression),
+    ),
 
     // { x: 1, y: "a" }, { x, y }, { x, }. Braces are an object when the first
     // item is a field: a name followed by `:` or `,`. Otherwise they are a block,
@@ -531,9 +560,15 @@ module.exports = grammar({
     // `if a (b)` calls `a`, as in the compiler, rather than using `(b)` as the branch.
     argumentList: $ => prec(PREC.call, seq(
       '(',
-      optional(commaSep1($.expression)),
+      optional(commaSep1(choice($.expression, $.namedArgument))),
       ')',
     )),
+    // foo(10, z=20)
+    namedArgument: $ => seq(
+      field('name', $.identifier),
+      '=',
+      field('value', $.expression),
+    ),
 
     binaryExpression: $ => choice(
       ...[
@@ -612,7 +647,8 @@ module.exports = grammar({
       ))),
     ),
 
-    // for x in xs where cond |init| |acc, i| body
+    // for x in xs where cond |init| |acc, i| body, or with no starting value, so from the
+    // first element: for x in xs || |acc| acc + x
     // The loop variable may take each element apart, as a plain `let` does:
     // for { name: who, langs: [main, ...others] } in people { print(who) }
     forExpression: $ => choice(
@@ -622,13 +658,24 @@ module.exports = grammar({
         'in',
         field('iterable', $.expression),
         optional(seq('where', field('condition', $.expression))),
-        optional(seq(
-          '|', field('initial', $.expression), '|',
-          optional(field('accumulator', $.foldParameters)),
+        optional(choice(
+          seq(
+            '|', field('initial', $.expression), '|',
+            optional(field('accumulator', $.foldParameters)),
+          ),
+          seq('||', field('accumulator', $.foldParameters)),
         )),
         field('body', body),
       ))),
     ),
+    // with let file = open(path)? { ... }: the block, with `file`, closed as it ends.
+    withExpression: $ => prec.dynamic(HEADER_BODY, seq(
+      alias($._withLet, 'with let'),
+      field('name', $.identifier),
+      '=',
+      field('value', $.expression),
+      field('body', $.block),
+    )),
     // while n > 1 |100| |n| n / 2: the state starts as the initial value, and the
     // body's value becomes the next state while the condition holds. Without a
     // state, `while cond body` runs the body for what it does.
@@ -701,8 +748,8 @@ module.exports = grammar({
       repeat1(seq('|', $._typeAtom)),
     )),
 
-    // |acc, i|
-    foldParameters: $ => seq('|', $.identifier, ',', $.identifier, '|'),
+    // |acc, i|, or |acc| where the index isn't needed.
+    foldParameters: $ => seq('|', $.identifier, optional(seq(',', $.identifier)), '|'),
     // A while loop's state, |n|.
     stateParameter: $ => seq('|', $.identifier, '|'),
   }

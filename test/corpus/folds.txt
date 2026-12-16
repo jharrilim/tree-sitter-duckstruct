@@ -1,0 +1,73 @@
+================================================================================
+Folds that start from the first element
+================================================================================
+
+for x in xs || |acc| acc + x
+for x in xs where x > 1 || |acc, i| { acc * i }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (foldParameters
+          (identifier))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (identifier)))))))
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (number))))
+        (foldParameters
+          (identifier)
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (binaryExpression
+                  (expression
+                    (identifier))
+                  (expression
+                    (identifier)))))))))))
+
+================================================================================
+An or in a for's head
+================================================================================
+
+for x in a || b { x }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (identifier))))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))))))
