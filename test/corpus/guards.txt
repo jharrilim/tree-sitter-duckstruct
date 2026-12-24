@@ -311,3 +311,37 @@ let [d, e] = xs
         (identifier))
       (expression
         (identifier)))))
+
+================================================================================
+Let else with several values
+================================================================================
+
+f few(n) {
+  let 1 | 2 = n else { "many" }
+  "few"
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)))
+      (block
+        (statement
+          (letElseStatement
+            (matchLiteral
+              (number)
+              (number))
+            (expression
+              (identifier))
+            (block
+              (statement
+                (expression
+                  (string))))))
+        (statement
+          (expression
+            (string)))))))

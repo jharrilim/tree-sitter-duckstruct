@@ -968,3 +968,114 @@ match v { Point { at: [0, y] } => y, number | [number] n => n }
             (identifier))
           (expression
             (identifier)))))))
+
+================================================================================
+Match cases with several values
+================================================================================
+
+match v {
+  1 | -3 | 5 where ok => "odd",
+  "quit" | b"q" | true => "other",
+  [0 | 1, x] => x,
+  Point { kind: "a" | "b", size } => size,
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchLiteral
+            (number)
+            (number)
+            (number))
+          (matchGuard
+            (expression
+              (identifier)))
+          (expression
+            (string)))
+        (matchCase
+          (matchLiteral
+            (string)
+            (byteString)
+            (boolean))
+          (expression
+            (string)))
+        (matchCase
+          (matchPattern
+            (arrayPattern
+              (literalPattern
+                (number)
+                (number))
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (literalPattern
+                  (string)
+                  (string)))
+              (identifier)))
+          (expression
+            (identifier)))))))
+
+================================================================================
+Pattern field with one of several types, without and with a name
+================================================================================
+
+match v {
+  Field { value: number | string, next } => next,
+  Field { value: Shape::Circle | Shape::Square s } => s,
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (typedPattern
+                  (unionType
+                    (namedType
+                      (identifier))
+                    (namedType
+                      (identifier)))))
+              (identifier)))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier))
+            (objectPattern
+              (patternField
+                (identifier)
+                (typedPattern
+                  (unionType
+                    (namedType
+                      (identifier)
+                      (identifier))
+                    (namedType
+                      (identifier)
+                      (identifier)))
+                  (identifier)))))
+          (expression
+            (identifier)))))))

@@ -355,9 +355,9 @@ module.exports = grammar({
     ),
     // A part of a pattern that names its type, then a name or a nested pattern:
     // `FileError::NotFound { path }`, `Shape::Square s`, `array [b]`, or a path
-    // alone: `FileError::Denied`. Only as a field's value or an array element.
+    // or a union alone: `FileError::Denied`, `number | string`. Only as a field's value or an array element.
     // As in the compiler, a bare name there stays a binding (`{ c: d }`); a name
-    // starts a type only when `::`, `{`, `[` or another name follows.
+    // starts a type only when `::`, `{`, `[`, `|` or another name follows.
     //
     // Commas between pattern items are optional, so `[a b]` could be two names and
     // `[A::B { x }]` a path then an object pattern; the compiler reads both as one
@@ -373,6 +373,8 @@ module.exports = grammar({
         ),
       ))),
       prec.dynamic(1, field('type', alias($._pathTypeName, $.namedType))),
+      // (Right, so that a name or a pattern after it is its own.)
+      prec.right(field('type', alias($._namedUnionType, $.unionType))),
     ),
     _pathTypeName: $ => seq($.identifier, repeat1(seq('::', $.identifier))),
     // A union whose first member is a name, as a typed pattern's type must start.
@@ -381,8 +383,15 @@ module.exports = grammar({
       repeat1(seq('|', $._typeAtom)),
     )),
 
-    // 0, -1, "circle", b"GIF", true: the value there must equal it.
-    literalPattern: $ => choice(
+    // 0, -1, "circle", b"GIF", true: the value there must equal it. Or several, any of
+    // which it may equal: `0 | 1`.
+    literalPattern: $ => $._literalValues,
+    // A `|` in a pattern is never the operator on integers.
+    _literalValues: $ => seq(
+      $._literalValue,
+      repeat(seq('|', $._literalValue)),
+    ),
+    _literalValue: $ => choice(
       $.number,
       seq('-', $.number),
       $.string,
@@ -718,15 +727,9 @@ module.exports = grammar({
       '=>',
       field('value', $.expression),
     ),
-    // 0, -1, "quit", true. The compiler parses any expression that starts with
+    // 0, -1, "quit" | "q", true. The compiler parses any expression that starts with
     // one of these; in practice it is a literal.
-    matchLiteral: $ => choice(
-      $.number,
-      seq('-', $.number),
-      $.string,
-      $.byteString,
-      $.boolean,
-    ),
+    matchLiteral: $ => $._literalValues,
     // number n where n > 0 => ...
     matchGuard: $ => seq('where', $.expression),
     // A type, then optionally a name for the value (`Named n`) or a destructuring

@@ -1620,6 +1620,23 @@
               "value": "namedType"
             }
           }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "FIELD",
+            "name": "type",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_namedUnionType"
+              },
+              "named": true,
+              "value": "unionType"
+            }
+          }
         }
       ]
     },
@@ -1678,6 +1695,35 @@
       }
     },
     "literalPattern": {
+      "type": "SYMBOL",
+      "name": "_literalValues"
+    },
+    "_literalValues": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_literalValue"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "|"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_literalValue"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_literalValue": {
       "type": "CHOICE",
       "members": [
         {
@@ -4227,38 +4273,8 @@
       ]
     },
     "matchLiteral": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "number"
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "-"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "number"
-            }
-          ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "string"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "byteString"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "boolean"
-        }
-      ]
+      "type": "SYMBOL",
+      "name": "_literalValues"
     },
     "matchGuard": {
       "type": "SEQ",
