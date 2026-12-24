@@ -1,0 +1,168 @@
+================================================================================
+Tuples, and their parts
+================================================================================
+
+let t = (1, "a", (2,))
+t.0 + t.2.0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (tupleExpression
+          (expression
+            (number))
+          (expression
+            (string))
+          (expression
+            (tupleExpression
+              (expression
+                (number))))))))
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (fieldAccess
+            (expression
+              (identifier))
+            (number)))
+        (expression
+          (fieldAccess
+            (expression
+              (fieldAccess
+                (expression
+                  (identifier))
+                (number)))
+            (number)))))))
+
+================================================================================
+Tuple types
+================================================================================
+
+f swap(p: (number, string)): (string, number) = (p.1, p.0)
+let one: (number,) = (1,)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (tupleType
+              (namedType
+                (identifier))
+              (namedType
+                (identifier))))))
+      (typeAnnotation
+        (tupleType
+          (namedType
+            (identifier))
+          (namedType
+            (identifier))))
+      (expression
+        (tupleExpression
+          (expression
+            (fieldAccess
+              (expression
+                (identifier))
+              (number)))
+          (expression
+            (fieldAccess
+              (expression
+                (identifier))
+              (number)))))))
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (tupleType
+          (namedType
+            (identifier))))
+      (expression
+        (tupleExpression
+          (expression
+            (number)))))))
+
+================================================================================
+Tuple patterns
+================================================================================
+
+let (a, [b, _]) = t
+for (i, x) in xs { i }
+match t {
+  (0 | 1, Option::Some { value }) => value,
+  (x, _) where x > 1 => x,
+  _ => 0,
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (tuplePattern
+        (identifier)
+        (arrayPattern
+          (identifier)
+          (identifier)))
+      (expression
+        (identifier))))
+  (statement
+    (expression
+      (forExpression
+        (tuplePattern
+          (identifier)
+          (identifier))
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier))))))))
+  (statement
+    (expression
+      (matchExpression
+        (expression
+          (identifier))
+        (matchCase
+          (matchPattern
+            (tuplePattern
+              (literalPattern
+                (number)
+                (number))
+              (typedPattern
+                (namedType
+                  (identifier)
+                  (identifier))
+                (objectPattern
+                  (identifier)))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (tuplePattern
+              (identifier)
+              (identifier)))
+          (matchGuard
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (number)))))
+          (expression
+            (identifier)))
+        (matchCase
+          (matchPattern
+            (namedType
+              (identifier)))
+          (expression
+            (number)))))))

@@ -204,3 +204,57 @@ b "x"
   (statement
     (expression
       (string))))
+
+================================================================================
+Numbers with a type, separators or another base
+================================================================================
+
+[255u8, 1_000, 0xff, 0b1010, 0.5f32]
+1.foo()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (arrayLiteral
+        (expression
+          (number))
+        (expression
+          (number))
+        (expression
+          (number))
+        (expression
+          (number))
+        (expression
+          (number)))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (number))
+            (identifier)))
+        (argumentList)))))
+
+================================================================================
+Regex
+================================================================================
+
+re"(a|b)+\d\"/*".find(s)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (regex))
+            (identifier)))
+        (argumentList
+          (expression
+            (identifier)))))))

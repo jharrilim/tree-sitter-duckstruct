@@ -71,3 +71,73 @@ for x in a || b { x }
             (statement
               (expression
                 (identifier)))))))))
+
+================================================================================
+A bar in a loop's head ends its part, but not in brackets or in the body
+================================================================================
+
+for x in xs |0| |n| n | x
+for x in (a | b) |n as f64| |s| s
+while (x is A | B) |0| |n| n
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (number))
+        (foldParameters
+          (identifier))
+        (expression
+          (binaryExpression
+            (expression
+              (identifier))
+            (expression
+              (identifier)))))))
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (parenthesizedExpression
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier))))))
+        (expression
+          (castExpression
+            (expression
+              (identifier))
+            (namedType
+              (identifier))))
+        (foldParameters
+          (identifier))
+        (expression
+          (identifier)))))
+  (statement
+    (expression
+      (whileExpression
+        (expression
+          (parenthesizedExpression
+            (expression
+              (isExpression
+                (expression
+                  (identifier))
+                (unionType
+                  (namedType
+                    (identifier))
+                  (namedType
+                    (identifier)))))))
+        (expression
+          (number))
+        (stateParameter
+          (identifier))
+        (expression
+          (identifier))))))

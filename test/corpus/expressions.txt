@@ -213,7 +213,7 @@ shapes::origin
         (identifier)))))
 
 ================================================================================
-Juxtaposed expression on next line continues it
+A bracket on the next line starts a statement, and a minus goes on
 ================================================================================
 
 a
@@ -226,12 +226,12 @@ c
 (source_file
   (statement
     (expression
-      (functionCall
+      (identifier)))
+  (statement
+    (expression
+      (parenthesizedExpression
         (expression
-          (identifier))
-        (argumentList
-          (expression
-            (identifier))))))
+          (identifier)))))
   (statement
     (expression
       (binaryExpression
@@ -267,3 +267,160 @@ Block expression
                 (identifier))
               (expression
                 (number)))))))))
+
+================================================================================
+Bitwise operators, looser than arithmetic and tighter than comparisons
+================================================================================
+
+a & b | c ^ d << 1 + 2 == ~e >> 3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (binaryExpression
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier))))
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (binaryExpression
+                    (expression
+                      (identifier))
+                    (expression
+                      (binaryExpression
+                        (expression
+                          (number))
+                        (expression
+                          (number))))))))))
+        (expression
+          (binaryExpression
+            (expression
+              (unaryExpression
+                (expression
+                  (identifier))))
+            (expression
+              (number))))))))
+
+================================================================================
+Casts, looser than a minus sign in front and tighter than arithmetic
+================================================================================
+
+-x as u8 * y as f64
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (binaryExpression
+        (expression
+          (castExpression
+            (expression
+              (unaryExpression
+                (expression
+                  (identifier))))
+            (namedType
+              (identifier))))
+        (expression
+          (castExpression
+            (expression
+              (identifier))
+            (namedType
+              (identifier))))))))
+
+================================================================================
+A minus after a value is a subtraction, in a header and in an array
+================================================================================
+
+if a - b > 0 { c }
+let xs = [a - b == 0, -1]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (binaryExpression
+            (expression
+              (binaryExpression
+                (expression
+                  (identifier))
+                (expression
+                  (identifier))))
+            (expression
+              (number))))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier))))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (arrayLiteral
+          (expression
+            (binaryExpression
+              (expression
+                (binaryExpression
+                  (expression
+                    (identifier))
+                  (expression
+                    (identifier))))
+              (expression
+                (number))))
+          (expression
+            (unaryExpression
+              (expression
+                (number)))))))))
+
+================================================================================
+An array on the next line isn't an index
+================================================================================
+
+let x = a
+[1, 2].length()
+let y = a[1]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (identifier))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (arrayLiteral
+                (expression
+                  (number))
+                (expression
+                  (number))))
+            (identifier)))
+        (argumentList))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (indexExpression
+          (expression
+            (identifier))
+          (expression
+            (number)))))))

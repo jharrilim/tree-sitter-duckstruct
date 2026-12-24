@@ -213,3 +213,62 @@ use root::lib::util::{VAL}
         (identifier)
         (identifier))
       (identifier))))
+
+================================================================================
+Use a module itself, and rename an item
+================================================================================
+
+use csv
+use root::lib::util
+use path::{ join as join_path, dirname }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (useDeclaration
+      (usePath
+        (identifier))))
+  (statement
+    (useDeclaration
+      (usePath
+        (root)
+        (identifier)
+        (identifier))))
+  (statement
+    (useDeclaration
+      (usePath
+        (identifier))
+      (renamedItem
+        (identifier)
+        (identifier))
+      (identifier))))
+
+================================================================================
+An impl of a type's own functions
+================================================================================
+
+impl Point {
+  f zero(): Point = Point { x: 0 }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (implDeclaration
+      (identifier)
+      (functionDeclaration
+        (identifier)
+        (parameterList)
+        (typeAnnotation
+          (namedType
+            (identifier)))
+        (expression
+          (structLiteral
+            (namedType
+              (identifier))
+            (objectLiteralEntry
+              (identifier)
+              (expression
+                (number)))))))))

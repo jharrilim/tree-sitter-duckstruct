@@ -228,3 +228,60 @@ for x in xs {
                   (argumentList
                     (expression
                       (identifier))))))))))))
+
+================================================================================
+A break's value starts on its line
+================================================================================
+
+for x in xs { if x { break -1 } else { break }
+x }
+for x in xs { break
+x }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (conditionalExpression
+                  (expression
+                    (identifier))
+                  (expression
+                    (block
+                      (statement
+                        (expression
+                          (breakExpression
+                            (expression
+                              (unaryExpression
+                                (expression
+                                  (number)))))))))
+                  (expression
+                    (block
+                      (statement
+                        (expression
+                          (breakExpression))))))))
+            (statement
+              (expression
+                (identifier))))))))
+  (statement
+    (expression
+      (forExpression
+        (identifier)
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (breakExpression)))
+            (statement
+              (expression
+                (identifier)))))))))

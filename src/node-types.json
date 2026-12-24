@@ -62,6 +62,10 @@
           "named": true
         },
         {
+          "type": "tuplePattern",
+          "named": true
+        },
+        {
           "type": "typedPattern",
           "named": true
         }
@@ -71,13 +75,28 @@
   {
     "type": "arrayType",
     "named": true,
-    "fields": {},
+    "fields": {
+      "length": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "number",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": false,
       "required": true,
       "types": [
         {
           "type": "arrayType",
+          "named": true
+        },
+        {
+          "type": "externFunctionType",
           "named": true
         },
         {
@@ -94,6 +113,10 @@
         },
         {
           "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "tupleType",
           "named": true
         },
         {
@@ -129,6 +152,10 @@
           },
           {
             "type": "objectPattern",
+            "named": true
+          },
+          {
+            "type": "tuplePattern",
             "named": true
           }
         ]
@@ -207,6 +234,10 @@
             "named": false
           },
           {
+            "type": "&",
+            "named": false
+          },
+          {
             "type": "&&",
             "named": false
           },
@@ -239,6 +270,10 @@
             "named": false
           },
           {
+            "type": "<<",
+            "named": false
+          },
+          {
             "type": "<=",
             "named": false
           },
@@ -252,6 +287,18 @@
           },
           {
             "type": ">=",
+            "named": false
+          },
+          {
+            "type": ">>",
+            "named": false
+          },
+          {
+            "type": "^",
+            "named": false
+          },
+          {
+            "type": "|",
             "named": false
           },
           {
@@ -312,6 +359,56 @@
     "type": "byteString",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "castExpression",
+    "named": true,
+    "fields": {
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "arrayType",
+            "named": true
+          },
+          {
+            "type": "externFunctionType",
+            "named": true
+          },
+          {
+            "type": "functionType",
+            "named": true
+          },
+          {
+            "type": "namedType",
+            "named": true
+          },
+          {
+            "type": "parenthesizedType",
+            "named": true
+          },
+          {
+            "type": "shapeType",
+            "named": true
+          },
+          {
+            "type": "tupleType",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "conditionalExpression",
@@ -416,6 +513,60 @@
     }
   },
   {
+    "type": "exportType",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "arrayType",
+            "named": true
+          },
+          {
+            "type": "externFunctionType",
+            "named": true
+          },
+          {
+            "type": "functionType",
+            "named": true
+          },
+          {
+            "type": "namedType",
+            "named": true
+          },
+          {
+            "type": "parenthesizedType",
+            "named": true
+          },
+          {
+            "type": "shapeType",
+            "named": true
+          },
+          {
+            "type": "tupleType",
+            "named": true
+          },
+          {
+            "type": "unionType",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "expression",
     "named": true,
     "fields": {},
@@ -449,6 +600,10 @@
         },
         {
           "type": "byteString",
+          "named": true
+        },
+        {
+          "type": "castExpression",
           "named": true
         },
         {
@@ -512,6 +667,10 @@
           "named": true
         },
         {
+          "type": "regex",
+          "named": true
+        },
+        {
           "type": "string",
           "named": true
         },
@@ -528,7 +687,15 @@
           "named": true
         },
         {
+          "type": "tupleExpression",
+          "named": true
+        },
+        {
           "type": "unaryExpression",
+          "named": true
+        },
+        {
+          "type": "unsafeExpression",
           "named": true
         },
         {
@@ -543,6 +710,163 @@
     }
   },
   {
+    "type": "externBlock",
+    "named": true,
+    "fields": {
+      "convention": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      },
+      "library": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "externFunction",
+          "named": true
+        },
+        {
+          "type": "externType",
+          "named": true
+        },
+        {
+          "type": "structDeclaration",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "externFunction",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "returnType": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "typeAnnotation",
+            "named": true
+          }
+        ]
+      },
+      "symbol": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "parameterList",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "externFunctionType",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "functionType",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "externSignature",
+    "named": true,
+    "fields": {
+      "returnType": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "typeAnnotation",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "parameterList",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "externType",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "signature": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "externSignature",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "fieldAccess",
     "named": true,
     "fields": {
@@ -552,6 +876,10 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "number",
             "named": true
           }
         ]
@@ -651,6 +979,10 @@
           },
           {
             "type": "objectPattern",
+            "named": true
+          },
+          {
+            "type": "tuplePattern",
             "named": true
           }
         ]
@@ -771,6 +1103,10 @@
           "named": true
         },
         {
+          "type": "externFunctionType",
+          "named": true
+        },
+        {
           "type": "functionType",
           "named": true
         },
@@ -784,6 +1120,10 @@
         },
         {
           "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "tupleType",
           "named": true
         },
         {
@@ -825,7 +1165,7 @@
     "fields": {
       "trait": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "identifier",
@@ -920,6 +1260,10 @@
             "named": true
           },
           {
+            "type": "externFunctionType",
+            "named": true
+          },
+          {
             "type": "functionType",
             "named": true
           },
@@ -933,6 +1277,10 @@
           },
           {
             "type": "shapeType",
+            "named": true
+          },
+          {
+            "type": "tupleType",
             "named": true
           },
           {
@@ -1019,6 +1367,10 @@
           },
           {
             "type": "objectPattern",
+            "named": true
+          },
+          {
+            "type": "tuplePattern",
             "named": true
           }
         ]
@@ -1246,6 +1598,10 @@
           {
             "type": "objectPattern",
             "named": true
+          },
+          {
+            "type": "tuplePattern",
+            "named": true
           }
         ]
       },
@@ -1259,10 +1615,6 @@
           },
           {
             "type": "namedType",
-            "named": true
-          },
-          {
-            "type": "parenthesizedType",
             "named": true
           },
           {
@@ -1472,6 +1824,10 @@
           "named": true
         },
         {
+          "type": "externFunctionType",
+          "named": true
+        },
+        {
           "type": "functionType",
           "named": true
         },
@@ -1485,6 +1841,10 @@
         },
         {
           "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "tupleType",
           "named": true
         },
         {
@@ -1544,7 +1904,37 @@
             "named": true
           },
           {
+            "type": "tuplePattern",
+            "named": true
+          },
+          {
             "type": "typedPattern",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "renamedItem",
+    "named": true,
+    "fields": {
+      "alias": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
             "named": true
           }
         ]
@@ -1673,7 +2063,15 @@
           "named": true
         },
         {
+          "type": "exportType",
+          "named": true
+        },
+        {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "externBlock",
           "named": true
         },
         {
@@ -1961,15 +2359,69 @@
     }
   },
   {
-    "type": "typeAnnotation",
+    "type": "tupleExpression",
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "tuplePattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "arrayPattern",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "literalPattern",
+          "named": true
+        },
+        {
+          "type": "objectPattern",
+          "named": true
+        },
+        {
+          "type": "tuplePattern",
+          "named": true
+        },
+        {
+          "type": "typedPattern",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "tupleType",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "arrayType",
+          "named": true
+        },
+        {
+          "type": "externFunctionType",
           "named": true
         },
         {
@@ -1986,6 +2438,57 @@
         },
         {
           "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "tupleType",
+          "named": true
+        },
+        {
+          "type": "unionType",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "typeAnnotation",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "arrayType",
+          "named": true
+        },
+        {
+          "type": "externFunctionType",
+          "named": true
+        },
+        {
+          "type": "functionType",
+          "named": true
+        },
+        {
+          "type": "namedType",
+          "named": true
+        },
+        {
+          "type": "parameterMode",
+          "named": true
+        },
+        {
+          "type": "parenthesizedType",
+          "named": true
+        },
+        {
+          "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "tupleType",
           "named": true
         },
         {
@@ -2008,6 +2511,10 @@
           "named": true
         },
         {
+          "type": "externFunctionType",
+          "named": true
+        },
+        {
           "type": "functionType",
           "named": true
         },
@@ -2021,6 +2528,10 @@
         },
         {
           "type": "shapeType",
+          "named": true
+        },
+        {
+          "type": "tupleType",
           "named": true
         },
         {
@@ -2130,6 +2641,10 @@
           {
             "type": "-",
             "named": false
+          },
+          {
+            "type": "~",
+            "named": false
           }
         ]
       }
@@ -2158,6 +2673,10 @@
           "named": true
         },
         {
+          "type": "externFunctionType",
+          "named": true
+        },
+        {
           "type": "functionType",
           "named": true
         },
@@ -2172,8 +2691,28 @@
         {
           "type": "shapeType",
           "named": true
+        },
+        {
+          "type": "tupleType",
+          "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "unsafeExpression",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -2193,10 +2732,14 @@
     },
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "renamedItem",
           "named": true
         }
       ]
@@ -2324,6 +2867,10 @@
     "named": false
   },
   {
+    "type": "&",
+    "named": false
+  },
+  {
     "type": "&&",
     "named": false
   },
@@ -2388,6 +2935,10 @@
     "named": false
   },
   {
+    "type": "<<",
+    "named": false
+  },
+  {
     "type": "<=",
     "named": false
   },
@@ -2412,6 +2963,10 @@
     "named": false
   },
   {
+    "type": ">>",
+    "named": false
+  },
+  {
     "type": "?",
     "named": false
   },
@@ -2421,6 +2976,14 @@
   },
   {
     "type": "]",
+    "named": false
+  },
+  {
+    "type": "^",
+    "named": false
+  },
+  {
+    "type": "as",
     "named": false
   },
   {
@@ -2448,6 +3011,14 @@
     "named": false
   },
   {
+    "type": "export",
+    "named": false
+  },
+  {
+    "type": "extern",
+    "named": false
+  },
+  {
     "type": "f",
     "named": false
   },
@@ -2457,6 +3028,10 @@
   },
   {
     "type": "for",
+    "named": false
+  },
+  {
+    "type": "from",
     "named": false
   },
   {
@@ -2500,6 +3075,14 @@
     "named": false
   },
   {
+    "type": "parameterMode",
+    "named": true
+  },
+  {
+    "type": "regex",
+    "named": true
+  },
+  {
     "type": "root",
     "named": true
   },
@@ -2521,6 +3104,14 @@
   },
   {
     "type": "true",
+    "named": false
+  },
+  {
+    "type": "type",
+    "named": false
+  },
+  {
+    "type": "unsafe",
     "named": false
   },
   {
@@ -2557,6 +3148,10 @@
   },
   {
     "type": "}",
+    "named": false
+  },
+  {
+    "type": "~",
     "named": false
   }
 ]

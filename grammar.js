@@ -3,7 +3,8 @@
 // Mirrors the compiler's parser (duckstruct/crates/parser) and lexer
 // (duckstruct/crates/lexer). Expressions there are parsed with a Pratt parser
 // that is greedy: an expression keeps going for as long as the next token can
-// continue it, so `a\n(b)` is a call and `a\n-1` is a subtraction. The
+// continue it, so `a\n-1` is a subtraction. Only a `(` or a `[` has to be on the same
+// line to go on with it, which src/scanner.c looks at. The
 // precedences below reproduce its binding powers (crates/parser/src/operators.rs).
 const PREC = {
   // `if`, `for`, `let ... =` and function bodies after `=` extend as far right
@@ -14,11 +15,18 @@ const PREC = {
   equality: 3,
   comparison: 4,
   range: 5,
-  additive: 6,
-  multiplicative: 7,
-  unary: 8,
-  call: 9,
-  field: 10,
+  // Rust's order: tighter than comparisons, looser than `+`.
+  bitOr: 6,
+  bitXor: 7,
+  bitAnd: 8,
+  shift: 9,
+  additive: 10,
+  multiplicative: 11,
+  // `-x as u8 * y` is `((-x) as u8) * y`.
+  cast: 12,
+  unary: 13,
+  call: 14,
+  field: 15,
 };
 
 /** One or more `rule`s separated by commas, with an optional trailing comma. */
@@ -45,9 +53,37 @@ module.exports = grammar({
 
   extras: $ => [/\s/, $.comment],
 
-  // In src/scanner.c: `test`, where it starts a test; comments, since `/* */` nests, and a string's text, so that
-  // `/*` in a string stays text.
-  externals: $ => [$.comment, $._stringText, $._test, $._errorSentinel],
+  // In src/scanner.c, in this order:
+  externals: $ => [
+    // Comments, since `/* */` nests, and a string's text, so that `/*` in a string stays text.
+    $.comment,
+    $._stringText,
+    // Words that are names but where what's after them, on the same line, makes them more:
+    // `test "..."`, `extern "c"`, `extern f(...)`, `from "lib"`, `export f`, `type Name`,
+    // `unsafe {`, and `out T`, `take T` or `keep T`.
+    $._test,
+    $._extern,
+    $._externFunction,
+    $._from,
+    $._export,
+    $._type_,
+    $._unsafe,
+    $._mode,
+    // A `(` or `[` on the same line as what's before it: a call's or an index's.
+    $._callParenthesis,
+    $._indexBracket,
+    // A `-` after a value, which is always a subtraction: `if a - b > 0 { c }` isn't `if a`
+    // with `-b > 0` as its body.
+    $._minus,
+    // A `|` in a union, and one that ends a part of a loop's head, where it's never the
+    // operator on integers. And `||` before a `|`, which starts a fold from the first element.
+    $._unionBar,
+    $._loopBar,
+    $._loopFromFirst,
+    // Nothing by itself: a `break`'s value comes next.
+    $._breakValue,
+    $._errorSentinel,
+  ],
 
   word: $ => $.identifier,
 
@@ -60,10 +96,9 @@ module.exports = grammar({
     [$.expression, $._typeName],
     [$.pathExpression, $._typeName],
     [$.expression, $._blockExpression],
-    // `break` then an expression: its value, or the next statement. See breakExpression.
-    [$.breakExpression],
     // `[a b]` and `{ k: a b }`: names, or the typed pattern `a b`. See typedPattern.
     [$.arrayPattern, $._typeName],
+    [$.tuplePattern, $._typeName],
     [$._pattern, $._typeName],
     [$._pathTypeName, $._typeName],
   ],
@@ -72,9 +107,10 @@ module.exports = grammar({
     source_file: $ => repeat(choice($.statement, $.testStatement)),
 
     identifier: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
-    // A fraction needs digits on both sides of the `.`, so `1.foo()` is a
-    // method call on `1`.
-    number: $ => /[0-9]+(\.[0-9]+)?/,
+    // 12, 0.5, 1_000, 255u8, 0xff. A fraction needs digits on both sides of the `.`, so
+    // `1.foo()` is a method call on `1`. Letters right after the digits are the type's, or
+    // `0x`'s and `0b`'s digits, as in the compiler's lexer.
+    number: $ => /[0-9][0-9_]*(\.[0-9][0-9_]*)?([a-zA-Z][a-zA-Z0-9_]*)?/,
     // A backslash escapes the next character, so `\"` doesn't end the string.
     // "hello ${name}, you have ${n + 1} messages". A backslash escapes the next
     // character, so `\${` is text; a `$` not followed by `{` is text too. Strings
@@ -104,6 +140,8 @@ module.exports = grammar({
       )),
       token.immediate('"'),
     ),
+    // re"(a|b)+\d": a pattern, whose backslashes are its own.
+    regex: $ => /re"(\\(.|\n)|[^"\\])*"/,
     // A `$` alone; `${` is the longer match where a `{` follows.
     _stringDollar: $ => token.immediate('$'),
     interpolation: $ => seq(
@@ -120,6 +158,8 @@ module.exports = grammar({
         $.enumDeclaration,
         $.traitDeclaration,
         $.implDeclaration,
+        $.externBlock,
+        $.exportType,
         prec(1, $.functionDeclaration),
         $.assignment,
         $.letElseStatement,
@@ -141,21 +181,72 @@ module.exports = grammar({
       optional(';'),
     ),
 
-    // use helper::{ONE, double}
+    // use helper::{ONE, double as twice}
     // use root::lib::util::{VAL}
+    // use csv: the module itself, for `csv::parse(...)`
     useDeclaration: $ => seq(
       'use',
-      field('path', $.usePath),
-      '{',
-      commaSep1($.identifier),
-      '}',
+      choice(
+        field('path', alias($._modulePath, $.usePath)),
+        seq(
+          field('path', $.usePath),
+          '{',
+          commaSep1(choice($.identifier, $.renamedItem)),
+          '}',
+        ),
+      ),
     ),
+    _modulePath: $ => prec.right(seq(
+      choice(alias('root', $.root), $.identifier),
+      repeat(seq('::', $.identifier)),
+    )),
     // The path keeps its trailing `::`, which lets the parser tell
     // `a::b` (more path) from `a::{` (the item list) with one token of lookahead.
     usePath: $ => seq(
       choice(alias('root', $.root), $.identifier),
       repeat(seq('::', $.identifier)),
       '::',
+    ),
+    renamedItem: $ => seq(
+      field('name', $.identifier),
+      'as',
+      field('alias', $.identifier),
+    ),
+
+    // extern "c" from "sqlite3" { type Db; f sqlite3_close(db: take Db): i32 = "close" }
+    externBlock: $ => seq(
+      alias($._extern, 'extern'),
+      field('convention', $.string),
+      optional(seq(alias($._from, 'from'), field('library', $.string))),
+      '{',
+      looseList(choice($.externFunction, $.externType, $.structDeclaration), ';'),
+      '}',
+    ),
+    externFunction: $ => seq(
+      'f',
+      field('name', $.identifier),
+      $.parameterList,
+      optional(field('returnType', $.typeAnnotation)),
+      optional(seq('=', field('symbol', $.string))),
+    ),
+    // type Db, or a C function pointer's type: type Strlen = f(text: string): u64
+    externType: $ => seq(
+      alias($._type_, 'type'),
+      field('name', $.identifier),
+      optional(seq('=', field('signature', $.externSignature))),
+    ),
+    externSignature: $ => seq(
+      'f',
+      $.parameterList,
+      optional(field('returnType', $.typeAnnotation)),
+    ),
+    // export type counter = Counter
+    exportType: $ => seq(
+      alias($._export, 'export'),
+      alias($._type_, 'type'),
+      field('name', $.identifier),
+      '=',
+      field('type', $._type),
     ),
 
     // struct Point { x: number, y: number = 0 }, pub opaque struct Handle { ... }
@@ -217,10 +308,10 @@ module.exports = grammar({
     ),
 
     // impl Area for Rect { f area(shape) { shape.w * shape.h } }
+    // impl Rect { f square(side: number) = ... }: the type's own functions
     implDeclaration: $ => seq(
       'impl',
-      field('trait', $.identifier),
-      'for',
+      optional(seq(field('trait', $.identifier), 'for')),
       field('type', $.identifier),
       '{',
       repeat($.functionDeclaration),
@@ -229,8 +320,10 @@ module.exports = grammar({
 
     visibility: $ => 'pub',
 
+    // export f add(a: i32, b: i32): i32 = a + b: one that C calls by its name
     functionDeclaration: $ => prec.right(PREC.body, seq(
       optional($.visibility),
+      optional(alias($._export, 'export')),
       'f',
       field('name', $.identifier),
       // f swap<A, B>(...), f show<T: Display>(...)
@@ -258,12 +351,18 @@ module.exports = grammar({
       optional(commaSep1($.parameter)),
       ')',
     ),
-    // x, x: number, x: number = 1
+    // x, x: number, x: number = 1. In a function C has or calls, a type may come after how
+    // it's passed: `n: out i32`.
     parameter: $ => seq(
       $.identifier,
-      optional(field('type', $.typeAnnotation)),
+      optional(field('type', choice(
+        $.typeAnnotation,
+        alias($._modeAnnotation, $.typeAnnotation),
+      ))),
       optional(seq('=', field('default', $.expression))),
     ),
+
+    _modeAnnotation: $ => seq(':', alias($._mode, $.parameterMode), $._type),
 
     block: $ => seq(
       '{',
@@ -288,11 +387,12 @@ module.exports = grammar({
       prec(1, $.identifier),
       $.objectPattern,
       $.arrayPattern,
+      $.tuplePattern,
       alias($._letMatchPattern, $.matchPattern),
       $.matchLiteral,
     ),
-    // A match case's pattern whose type starts with a name: after `let`, `{` and
-    // `[` start a plain pattern.
+    // A match case's pattern whose type starts with a name: after `let`, `{`,
+    // `[` and `(` start a plain pattern.
     _letMatchPattern: $ => seq(
       field('type', choice($.namedType, alias($._namedUnionType, $.unionType))),
       optional(choice(
@@ -326,6 +426,7 @@ module.exports = grammar({
       $.identifier,
       $.objectPattern,
       $.arrayPattern,
+      $.tuplePattern,
     ),
     // { x, y: alias, at: { x: px }, tags: [a, b] }
     objectPattern: $ => seq(
@@ -343,19 +444,20 @@ module.exports = grammar({
     // compiler reports more than one later.
     arrayPattern: $ => seq(
       '[',
-      looseList(choice(
-        $.identifier,
-        $.objectPattern,
-        $.arrayPattern,
-        $.literalPattern,
-        $.typedPattern,
-        $.restPattern,
-      )),
+      looseList(choice($._patternItem, $.restPattern)),
       ']',
+    ),
+    // (a, _), (0 | 1, [x]): as many parts as the tuple has.
+    tuplePattern: $ => seq('(', looseList($._patternItem), ')'),
+    _patternItem: $ => choice(
+      $._pattern,
+      $.literalPattern,
+      $.typedPattern,
     ),
     // A part of a pattern that names its type, then a name or a nested pattern:
     // `FileError::NotFound { path }`, `Shape::Square s`, `array [b]`, or a path
-    // or a union alone: `FileError::Denied`, `number | string`. Only as a field's value or an array element.
+    // or a union alone: `FileError::Denied`, `number | string`. Only as a
+    // field's value, or in an array or a tuple.
     // As in the compiler, a bare name there stays a binding (`{ c: d }`); a name
     // starts a type only when `::`, `{`, `[`, `|` or another name follows.
     //
@@ -380,7 +482,7 @@ module.exports = grammar({
     // A union whose first member is a name, as a typed pattern's type must start.
     _namedUnionType: $ => prec.right(1, seq(
       $.namedType,
-      repeat1(seq('|', $._typeAtom)),
+      $._unionRest,
     )),
 
     // 0, -1, "circle", b"GIF", true: the value there must equal it. Or several, any of
@@ -414,15 +516,25 @@ module.exports = grammar({
       $.arrayType,
       $.shapeType,
       $.functionType,
+      $.externFunctionType,
+      $.tupleType,
       $.parenthesizedType,
     ),
     // number | string
     unionType: $ => prec.right(1, seq(
       $._typeAtom,
-      repeat1(seq('|', $._typeAtom)),
+      $._unionRest,
+    )),
+    // (Right, and not a repeat, so that a function type's result takes every one.)
+    _unionRest: $ => prec.right(1, seq(
+      alias($._unionBar, '|'),
+      $._typeAtom,
+      optional($._unionRest),
     )),
     // (f(): number) | string
     parenthesizedType: $ => seq('(', $._type, ')'),
+    // (number, string), (number,)
+    tupleType: $ => seq('(', $._type, ',', optional(commaSep1($._type)), ')'),
     // number, Point, shapes::Point
     // As in the compiler, a `<` after a type name always starts type arguments,
     // so `x is A < b` reads `A<` as the start of `A<...>`.
@@ -448,8 +560,13 @@ module.exports = grammar({
       field('name', $.identifier),
       optional(seq(':', field('bound', $.identifier))),
     ),
-    // [number]
-    arrayType: $ => seq('[', $._type, ']'),
+    // [number], or with a fixed length in a C struct, [u8; 16]
+    arrayType: $ => seq(
+      '[',
+      $._type,
+      optional(seq(';', field('length', $.number))),
+      ']',
+    ),
     // { x: number, y: number }
     shapeType: $ => seq('{', looseList($.shapeField), '}'),
     shapeField: $ => seq(
@@ -465,15 +582,21 @@ module.exports = grammar({
       optional(field('returnType', $.typeAnnotation)),
     )),
 
+    // extern f(Ptr<i32>, Ptr<i32>): i32: a C function pointer
+    externFunctionType: $ => seq(alias($._externFunction, 'extern'), $.functionType),
+
     expression: $ => choice(
       $.identifier,
       $.pathExpression,
       $.number,
       $.string,
       $.byteString,
+      $.regex,
       $.boolean,
       $.block,
+      $.unsafeExpression,
       $.parenthesizedExpression,
+      $.tupleExpression,
       $.arrayLiteral,
       $.mapLiteral,
       $.objectLiteral,
@@ -483,6 +606,7 @@ module.exports = grammar({
       $.functionCall,
       $.binaryExpression,
       $.isExpression,
+      $.castExpression,
       $.unaryExpression,
       $.awaitExpression,
       $.syncExpression,
@@ -501,6 +625,11 @@ module.exports = grammar({
     pathExpression: $ => seq($.identifier, repeat1(seq('::', $.identifier))),
 
     parenthesizedExpression: $ => seq('(', $.expression, ')'),
+    // (1, "a"), (1,)
+    tupleExpression: $ => seq('(', $.expression, ',', optional(commaSep1($.expression)), ')'),
+
+    // unsafe { p.read(0) }: a block that can read raw memory
+    unsafeExpression: $ => seq(alias($._unsafe, 'unsafe'), field('body', $.block)),
 
     // Commas between elements are optional, as in the compiler.
     arrayLiteral: $ => seq('[', looseList($.expression), ']'),
@@ -521,7 +650,8 @@ module.exports = grammar({
 
     // { x: 1, y: "a" }, { x, y }, { x, }. Braces are an object when the first
     // item is a field: a name followed by `:` or `,`. Otherwise they are a block,
-    // so `{ x }` and `{}` are blocks.
+    // so `{ x }` and `{}` are blocks. (In the compiler, a `{}` where a value goes is an
+    // empty object.)
     objectLiteral: $ => seq(
       '{',
       choice(
@@ -557,19 +687,19 @@ module.exports = grammar({
       field('value', $.expression),
     ),
 
+    // p.x, and a tuple's parts: t.0, t.0.1
     fieldAccess: $ => prec(PREC.field, seq(
       $.expression,
       '.',
-      field('field', $.identifier),
+      field('field', choice($.identifier, alias($._tupleIndex, $.number))),
     )),
+    _tupleIndex: $ => /[0-9]+/,
 
-    // xs[i]: binds like field access, so it chains: xs[i + 1][0].name. The compiler
-    // reads a `[` as an index only on the same line as what comes before it; the
-    // grammar can't see line ends, so a `[` starting the next line is read as an
-    // index here.
+    // xs[i]: binds like field access, so it chains: xs[i + 1][0].name. A `[` that starts
+    // a line is an array, not an index.
     indexExpression: $ => prec(PREC.field, seq(
       field('value', $.expression),
-      '[',
+      alias($._indexBracket, '['),
       field('index', $.expression),
       ']',
     )),
@@ -578,9 +708,10 @@ module.exports = grammar({
       field('function', $.expression),
       $.argumentList,
     )),
-    // `if a (b)` calls `a`, as in the compiler, rather than using `(b)` as the branch.
+    // `if a (b)` calls `a`, as in the compiler, rather than using `(b)` as the branch. A `(`
+    // that starts a line isn't a call's.
     argumentList: $ => prec(PREC.call, seq(
-      '(',
+      alias($._callParenthesis, '('),
       optional(commaSep1(choice($.expression, $.namedArgument))),
       ')',
     )),
@@ -604,8 +735,13 @@ module.exports = grammar({
         // 0..n, 1..=n: between comparisons and `+`, so `0..n - 1` is `0..(n - 1)`.
         ['..', PREC.range],
         ['..=', PREC.range],
+        ['|', PREC.bitOr],
+        ['^', PREC.bitXor],
+        ['&', PREC.bitAnd],
+        ['<<', PREC.shift],
+        ['>>', PREC.shift],
         ['+', PREC.additive],
-        ['-', PREC.additive],
+        [alias($._minus, '-'), PREC.additive],
         ['*', PREC.multiplicative],
         ['/', PREC.multiplicative],
         ['%', PREC.multiplicative],
@@ -623,8 +759,15 @@ module.exports = grammar({
       field('type', $._type),
     )),
 
+    // n as f64. One type, never a union, so `|n as f64|` ends at the `|`.
+    castExpression: $ => prec.left(PREC.cast, seq(
+      field('value', $.expression),
+      'as',
+      field('type', $._typeAtom),
+    )),
+
     unaryExpression: $ => prec(PREC.unary, seq(
-      field('operator', choice('!', '-')),
+      field('operator', choice('!', '-', '~')),
       $.expression,
     )),
 
@@ -643,20 +786,14 @@ module.exports = grammar({
     syncExpression: $ => prec(PREC.unary, seq('sync', $.expression)),
 
     // break, or break value: leaves the innermost loop, giving the loop that value.
-    // The value takes a whole expression: `break acc + x`.
-    //
-    // Statements need no separator and the grammar can't see line ends, so after
-    // `break` the next expression could be its value or the next statement. Both
-    // readings are kept (a declared conflict) and the one with a value scores
-    // higher. Where a value can't follow, the other reading survives: in
-    // `for x in xs where break { x }` the block is the loop's body. Two differences
-    // from the compiler, which sees line ends and never takes a block as the value:
-    // `break` at a line's end takes the next line as its value when that line is
-    // an expression, and `break { x }` in a block takes the block as its value.
-    breakExpression: $ => choice(
-      prec(PREC.body, 'break'),
-      prec.dynamic(1, prec(PREC.body, seq('break', field('value', $.expression)))),
-    ),
+    // The value takes a whole expression: `break acc + x`. It's there when an expression
+    // starts on the same line, which src/scanner.c looks at: a bare `break` at a line's end
+    // doesn't take the next line's statement, and in `where break { x }` the block is the
+    // loop's body.
+    breakExpression: $ => prec.right(PREC.body, seq(
+      'break',
+      optional(seq($._breakValue, field('value', $.expression))),
+    )),
 
     // if cond then-expr [else else-expr]
     conditionalExpression: $ => choice(
@@ -681,10 +818,10 @@ module.exports = grammar({
         optional(seq('where', field('condition', $.expression))),
         optional(choice(
           seq(
-            '|', field('initial', $.expression), '|',
+            alias($._loopBar, '|'), field('initial', $.expression), alias($._loopBar, '|'),
             optional(field('accumulator', $.foldParameters)),
           ),
-          seq('||', field('accumulator', $.foldParameters)),
+          seq(alias($._loopFromFirst, '||'), field('accumulator', $.foldParameters)),
         )),
         field('body', body),
       ))),
@@ -705,7 +842,7 @@ module.exports = grammar({
         'while',
         field('condition', $.expression),
         optional(seq(
-          '|', field('initial', $.expression), '|',
+          alias($._loopBar, '|'), field('initial', $.expression), alias($._loopBar, '|'),
           optional(field('state', $.stateParameter)),
         )),
         field('body', body),
@@ -735,7 +872,7 @@ module.exports = grammar({
     // A type, then optionally a name for the value (`Named n`) or a destructuring
     // pattern as in `let` (`Point { x, y: h }`, `array [a, _]`). `_` matches anything.
     // Or an array pattern alone, which only an array matches: `[first, ...rest]`,
-    // `[0, 0]`, `[Shape::Circle { r }, ...]`.
+    // `[0, 0]`, `[Shape::Circle { r }, ...]`. Or a tuple pattern alone: `(0, x)`.
     matchPattern: $ => choice(
       seq(
         field('type', $._caseType),
@@ -744,10 +881,10 @@ module.exports = grammar({
           field('pattern', choice($.objectPattern, $.arrayPattern)),
         )),
       ),
-      field('pattern', $.arrayPattern),
+      field('pattern', choice($.arrayPattern, $.tuplePattern)),
     ),
-    // As in the compiler, a case that starts with `[` is an array pattern, so its
-    // type can't be an array type: `[number] xs =>` doesn't parse.
+    // As in the compiler, a case that starts with `[` or `(` is an array or a tuple
+    // pattern, so its type can't start with either: `[number] xs =>` doesn't parse.
     _caseType: $ => choice(
       $._caseTypeAtom,
       alias($._caseUnionType, $.unionType),
@@ -756,11 +893,10 @@ module.exports = grammar({
       $.namedType,
       $.shapeType,
       $.functionType,
-      $.parenthesizedType,
     ),
     _caseUnionType: $ => prec.right(1, seq(
       $._caseTypeAtom,
-      repeat1(seq('|', $._typeAtom)),
+      $._unionRest,
     )),
 
     // |acc, i|, or |acc| where the index isn't needed.

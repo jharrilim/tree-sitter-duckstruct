@@ -263,3 +263,30 @@ let total: number | string = for x in xs |0| |acc, i| acc + x
                 (identifier))
               (expression
                 (identifier)))))))))
+
+================================================================================
+Function type return takes a union of three
+================================================================================
+
+let g: f(A): B | C | D = h
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (typeAnnotation
+        (functionType
+          (namedType
+            (identifier))
+          (typeAnnotation
+            (unionType
+              (namedType
+                (identifier))
+              (namedType
+                (identifier))
+              (namedType
+                (identifier))))))
+      (expression
+        (identifier)))))

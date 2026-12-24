@@ -1,0 +1,227 @@
+================================================================================
+Extern blocks
+================================================================================
+
+extern "c" from "sqlite3" {
+  type Db
+  type Strlen = f(text: string): u64
+  struct Tm { sec: i32, name: [u8; 16] }
+  f sqlite3_open(path: string, db: out Db): i32
+  f sqlite3_close(db: take Db): i32 = "close";
+  f qsort(base: Buffer<i32>, compare: extern f(Ptr<i32>, Ptr<i32>): i32)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (externBlock
+      (string)
+      (string)
+      (externType
+        (identifier))
+      (externType
+        (identifier)
+        (externSignature
+          (parameterList
+            (parameter
+              (identifier)
+              (typeAnnotation
+                (namedType
+                  (identifier)))))
+          (typeAnnotation
+            (namedType
+              (identifier)))))
+      (structDeclaration
+        (identifier)
+        (structField
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier))))
+        (structField
+          (identifier)
+          (typeAnnotation
+            (arrayType
+              (namedType
+                (identifier))
+              (number)))))
+      (externFunction
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier)
+            (typeAnnotation
+              (namedType
+                (identifier))))
+          (parameter
+            (identifier)
+            (typeAnnotation
+              (parameterMode)
+              (namedType
+                (identifier)))))
+        (typeAnnotation
+          (namedType
+            (identifier))))
+      (externFunction
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier)
+            (typeAnnotation
+              (parameterMode)
+              (namedType
+                (identifier)))))
+        (typeAnnotation
+          (namedType
+            (identifier)))
+        (string))
+      (externFunction
+        (identifier)
+        (parameterList
+          (parameter
+            (identifier)
+            (typeAnnotation
+              (namedType
+                (identifier)
+                (typeArguments
+                  (namedType
+                    (identifier))))))
+          (parameter
+            (identifier)
+            (typeAnnotation
+              (externFunctionType
+                (functionType
+                  (namedType
+                    (identifier)
+                    (typeArguments
+                      (namedType
+                        (identifier))))
+                  (namedType
+                    (identifier)
+                    (typeArguments
+                      (namedType
+                        (identifier))))
+                  (typeAnnotation
+                    (namedType
+                      (identifier))))))))))))
+
+================================================================================
+Exported functions and types
+================================================================================
+
+export type counter = Counter
+export f add(a: i32, n: out i32): i32 = a
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (exportType
+      (identifier)
+      (namedType
+        (identifier))))
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (namedType
+              (identifier))))
+        (parameter
+          (identifier)
+          (typeAnnotation
+            (parameterMode)
+            (namedType
+              (identifier)))))
+      (typeAnnotation
+        (namedType
+          (identifier)))
+      (expression
+        (identifier)))))
+
+================================================================================
+Unsafe blocks
+================================================================================
+
+let a = unsafe { p.read(0) }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (unsafeExpression
+          (block
+            (statement
+              (expression
+                (functionCall
+                  (expression
+                    (fieldAccess
+                      (expression
+                        (identifier))
+                      (identifier)))
+                  (argumentList
+                    (expression
+                      (number))))))))))))
+
+================================================================================
+Words that are names anywhere else
+================================================================================
+
+let out = type
+out.print(from, extern, export)
+let unsafe = f(keep, take: out) = keep
+export
+(unsafe)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (identifier))))
+  (statement
+    (expression
+      (functionCall
+        (expression
+          (fieldAccess
+            (expression
+              (identifier))
+            (identifier)))
+        (argumentList
+          (expression
+            (identifier))
+          (expression
+            (identifier))
+          (expression
+            (identifier))))))
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (lambda
+          (parameterList
+            (parameter
+              (identifier))
+            (parameter
+              (identifier)
+              (typeAnnotation
+                (namedType
+                  (identifier)))))
+          (expression
+            (identifier))))))
+  (statement
+    (expression
+      (identifier)))
+  (statement
+    (expression
+      (parenthesizedExpression
+        (expression
+          (identifier))))))

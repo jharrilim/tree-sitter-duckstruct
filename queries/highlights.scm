@@ -9,6 +9,9 @@
 (traitMethod
   name: (identifier) @function.method)
 
+(externFunction
+  name: (identifier) @function.method)
+
 (parameter
   (identifier) @variable.parameter)
 
@@ -55,6 +58,15 @@
 (unionType
   "|" @operator)
 
+(binaryExpression
+  "|" @operator)
+
+(matchLiteral
+  "|" @operator)
+
+(literalPattern
+  "|" @operator)
+
 (typeParameter
   name: (identifier) @type)
 
@@ -71,6 +83,12 @@
   name: (identifier) @type)
 
 (enumDeclaration
+  name: (identifier) @type)
+
+(externType
+  name: (identifier) @type)
+
+(exportType
   name: (identifier) @type)
 
 (enumVariant
@@ -124,6 +142,9 @@
 (arrayPattern
   (identifier) @local.definition)
 
+(tuplePattern
+  (identifier) @local.definition)
+
 (restPattern
   (identifier) @local.definition)
 
@@ -166,6 +187,8 @@
 
 (byteString) @string
 
+(regex) @string.regexp
+
 ; The expression in `${ ... }` keeps its own highlighting.
 (interpolation
   ["${" "}"] @punctuation.special)
@@ -192,6 +215,11 @@
   "*"
   "/"
   "%"
+  "&"
+  "^"
+  "~"
+  "<<"
+  ">>"
   ".."
   "..="
   "<"
@@ -227,6 +255,12 @@
   "let"
   "struct"
   "opaque struct"
+  "extern"
+  "from"
+  "export"
+  "type"
+  "unsafe"
+  "as"
   "enum"
   "trait"
   "impl"
@@ -235,6 +269,7 @@
   "await"
   "sync"
   (visibility)
+  (parameterMode)
 ] @keyword
 
 [
