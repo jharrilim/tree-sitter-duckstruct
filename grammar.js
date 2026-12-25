@@ -107,10 +107,10 @@ module.exports = grammar({
     source_file: $ => repeat(choice($.statement, $.testStatement)),
 
     identifier: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
-    // 12, 0.5, 1_000, 255u8, 0xff. A fraction needs digits on both sides of the `.`, so
+    // 12, 0.5, 1_000, 255u8, 0xff, 1e30, 2.5e-3f32. A fraction needs digits on both sides of the `.`, so
     // `1.foo()` is a method call on `1`. Letters right after the digits are the type's, or
     // `0x`'s and `0b`'s digits, as in the compiler's lexer.
-    number: $ => /[0-9][0-9_]*(\.[0-9][0-9_]*)?([a-zA-Z][a-zA-Z0-9_]*)?/,
+    number: $ => /[0-9][0-9_]*(\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?([a-zA-Z][a-zA-Z0-9_]*)?/,
     // A backslash escapes the next character, so `\"` doesn't end the string.
     // "hello ${name}, you have ${n + 1} messages". A backslash escapes the next
     // character, so `\${` is text; a `$` not followed by `{` is text too. Strings
@@ -352,9 +352,10 @@ module.exports = grammar({
       ')',
     ),
     // x, x: number, x: number = 1. In a function C has or calls, a type may come after how
-    // it's passed: `n: out i32`.
+    // it's passed: `n: out i32`. A pattern takes the argument apart, `(x, y)`; the compiler allows
+    // none in a trait's method.
     parameter: $ => seq(
-      $.identifier,
+      $._pattern,
       optional(field('type', choice(
         $.typeAnnotation,
         alias($._modeAnnotation, $.typeAnnotation),

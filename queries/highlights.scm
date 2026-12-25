@@ -194,7 +194,7 @@
   ["${" "}"] @punctuation.special)
 
 ((number) @constant.numeric.float
-  (#match? @constant.numeric.float "\\."))
+  (#match? @constant.numeric.float "^[0-9][0-9_]*(\\.|[eE][+-]?[0-9])"))
 
 (number) @constant.numeric.integer
 

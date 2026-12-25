@@ -157,3 +157,46 @@ let g = f h(x) = x
               (identifier)))
           (expression
             (identifier)))))))
+
+================================================================================
+Patterns as parameters
+================================================================================
+
+f g((a, _), { x, y: z }: P = p, [b, ...c]) = f((k, v)) = k
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (tuplePattern
+            (identifier)
+            (identifier)))
+        (parameter
+          (objectPattern
+            (identifier)
+            (patternField
+              (identifier)
+              (identifier)))
+          (typeAnnotation
+            (namedType
+              (identifier)))
+          (expression
+            (identifier)))
+        (parameter
+          (arrayPattern
+            (identifier)
+            (restPattern
+              (identifier)))))
+      (expression
+        (lambda
+          (parameterList
+            (parameter
+              (tuplePattern
+                (identifier)
+                (identifier))))
+          (expression
+            (identifier)))))))

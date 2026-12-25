@@ -258,3 +258,26 @@ re"(a|b)+\d\"/*".find(s)
         (argumentList
           (expression
             (identifier)))))))
+
+================================================================================
+Numbers with an exponent
+================================================================================
+
+let a = [1e30, 2.5E-3f32, 1_0e+1_0, 0xe1]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (arrayLiteral
+          (expression
+            (number))
+          (expression
+            (number))
+          (expression
+            (number))
+          (expression
+            (number)))))))
