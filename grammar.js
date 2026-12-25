@@ -648,13 +648,14 @@ module.exports = grammar({
       field('value', $.expression),
     ),
 
-    // { x: 1, y: "a" }, { x, y }, { x, }. Braces are an object when the first
-    // item is a field: a name followed by `:` or `,`. Otherwise they are a block,
+    // { x: 1, y: "a" }, { x, y }, { x, }, { ...p, x: 1 }. Braces are an object when the
+    // first item is a field, a name followed by `:` or `,`, or a `...`. Otherwise they are a block,
     // so `{ x }` and `{}` are blocks. (In the compiler, a `{}` where a value goes is an
     // empty object.)
     objectLiteral: $ => seq(
       '{',
       choice(
+        seq($.structBase, optional(',')),
         seq($.objectLiteralEntry, optional(',')),
         seq($.shorthandField, ','),
       ),

@@ -3265,6 +3265,27 @@
               "members": [
                 {
                   "type": "SYMBOL",
+                  "name": "structBase"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
                   "name": "objectLiteralEntry"
                 },
                 {

@@ -664,3 +664,42 @@ List { ...List { ...l, n: 1 }, name }
                   (number))))))
         (shorthandField
           (identifier))))))
+
+================================================================================
+Objects made from others
+================================================================================
+
+let q = { ...p, x: 1, y }
+f go(p) = { ...p.a }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (objectLiteral
+          (structBase
+            (expression
+              (identifier)))
+          (objectLiteralEntry
+            (identifier)
+            (expression
+              (number)))
+          (shorthandField
+            (identifier))))))
+  (statement
+    (functionDeclaration
+      (identifier)
+      (parameterList
+        (parameter
+          (identifier)))
+      (expression
+        (objectLiteral
+          (structBase
+            (expression
+              (fieldAccess
+                (expression
+                  (identifier))
+                (identifier)))))))))

@@ -1696,6 +1696,10 @@
         {
           "type": "shorthandField",
           "named": true
+        },
+        {
+          "type": "structBase",
+          "named": true
         }
       ]
     }
