@@ -2121,6 +2121,21 @@
     }
   },
   {
+    "type": "structBase",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "structDeclaration",
     "named": true,
     "fields": {
@@ -2221,6 +2236,10 @@
         },
         {
           "type": "shorthandField",
+          "named": true
+        },
+        {
+          "type": "structBase",
           "named": true
         }
       ]

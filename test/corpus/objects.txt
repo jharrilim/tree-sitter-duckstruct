@@ -522,3 +522,145 @@ match v { number n => Point { x: n }, _ => Point { x: 0 } }
                 (identifier)
                 (expression
                   (number))))))))))
+
+================================================================================
+Struct literal with a base
+================================================================================
+
+let q = Point { ...p, x: 1 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (assignment
+      (identifier)
+      (expression
+        (structLiteral
+          (namedType
+            (identifier))
+          (structBase
+            (expression
+              (identifier)))
+          (objectLiteralEntry
+            (identifier)
+            (expression
+              (number))))))))
+
+================================================================================
+Struct literal of only a base
+================================================================================
+
+Point { ...load(1).await?, }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (structLiteral
+        (namedType
+          (identifier))
+        (structBase
+          (expression
+            (tryExpression
+              (expression
+                (awaitExpression
+                  (expression
+                    (functionCall
+                      (expression
+                        (identifier))
+                      (argumentList
+                        (expression
+                          (number))))))))))))))
+
+================================================================================
+Struct literal with a base and no commas
+================================================================================
+
+a::Point {
+  ...all[0]
+  x
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (structLiteral
+        (namedType
+          (identifier)
+          (identifier))
+        (structBase
+          (expression
+            (indexExpression
+              (expression
+                (identifier))
+              (expression
+                (number)))))
+        (shorthandField
+          (identifier))))))
+
+================================================================================
+Struct literal with a base in an if's body
+================================================================================
+
+if ok { Point { ...p, x: 1 } } else { p }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (conditionalExpression
+        (expression
+          (identifier))
+        (expression
+          (block
+            (statement
+              (expression
+                (structLiteral
+                  (namedType
+                    (identifier))
+                  (structBase
+                    (expression
+                      (identifier)))
+                  (objectLiteralEntry
+                    (identifier)
+                    (expression
+                      (number))))))))
+        (expression
+          (block
+            (statement
+              (expression
+                (identifier)))))))))
+
+================================================================================
+Struct literal with a base that is one
+================================================================================
+
+List { ...List { ...l, n: 1 }, name }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (expression
+      (structLiteral
+        (namedType
+          (identifier))
+        (structBase
+          (expression
+            (structLiteral
+              (namedType
+                (identifier))
+              (structBase
+                (expression
+                  (identifier)))
+              (objectLiteralEntry
+                (identifier)
+                (expression
+                  (number))))))
+        (shorthandField
+          (identifier))))))

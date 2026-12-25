@@ -661,7 +661,7 @@ module.exports = grammar({
       looseList($._objectField),
       '}',
     ),
-    // Point { x: 1, y }, a::b::Name { x: 1 }, Foo { }
+    // Point { x: 1, y }, a::b::Name { x: 1 }, Foo { }, Point { ...p, x: 1 }
     //
     // The compiler reads a name followed by `{` on the same line as a struct
     // literal, except in the header of an `if`, `for` or `match`, where the `{`
@@ -675,9 +675,12 @@ module.exports = grammar({
       // expression is always less-than.
       field('type', alias($._typeName, $.namedType)),
       '{',
+      optional(seq($.structBase, optional(','))),
       looseList($._objectField),
       '}',
     )),
+    // ...p, before the fields that differ: what the others come from.
+    structBase: $ => seq('...', $.expression),
     _objectField: $ => choice($.objectLiteralEntry, $.shorthandField),
     // `x` as a field: the variable `x` as field `x`.
     shorthandField: $ => $.identifier,
